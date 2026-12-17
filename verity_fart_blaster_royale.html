@@ -1,0 +1,3197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Verity Fart Blaster Royale 3D — Horror Edition</title>
+    <link href="https://fonts.googleapis.com/css2?family=Creepster&family=Fredoka:wght@500;600;700&family=Titan+One&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #050307;
+            font-family: 'Fredoka', sans-serif;
+            color: #ffffff;
+        }
+
+        #threeContainer {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 1;
+        }
+
+        /* Scary CRT / Vignette Overlay */
+        .horror-vignette {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 6;
+            background: radial-gradient(circle at center, transparent 48%, rgba(0, 0, 0, 0.78) 100%);
+            box-shadow: inset 0 0 90px rgba(120, 0, 20, 0.32);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* =========================================
+           MAIN MENU & OVERLAYS
+           ========================================= */
+        .overlay {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at center, rgba(22, 8, 16, 0.84) 0%, rgba(4, 2, 6, 0.96) 100%);
+            z-index: 30;
+            padding: 14px;
+            backdrop-filter: blur(5px);
+            overflow-y: auto;
+        }
+
+        .menu-container {
+            max-width: 980px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 13px;
+        }
+
+        .game-logo {
+            text-align: center;
+            line-height: 0.92;
+            filter: drop-shadow(0 8px 14px #000000);
+            animation: floatLogo 3.2s ease-in-out infinite;
+        }
+
+        .logo-sub-hero {
+            font-family: 'Fredoka', sans-serif;
+            font-weight: 700;
+            font-size: 0.9rem;
+            letter-spacing: 3px;
+            color: #ff7eb3;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+            text-shadow: 0 0 12px rgba(255, 77, 148, 0.85);
+        }
+
+        .logo-top {
+            font-family: 'Creepster', cursive;
+            font-size: clamp(2.3rem, 5vw, 3.8rem);
+            color: #ffd60a;
+            letter-spacing: 5px;
+            text-shadow: 0 0 18px rgba(255, 214, 10, 0.65), 3px 3px 0 #2b090c;
+        }
+
+        .logo-mid {
+            font-family: 'Titan One', cursive;
+            font-size: clamp(2.2rem, 5.2vw, 3.9rem);
+            background: linear-gradient(180deg, #9ef01a 0%, #2b9348 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            -webkit-text-stroke: 2px #091c05;
+        }
+
+        .logo-bot {
+            font-family: 'Creepster', cursive;
+            font-size: clamp(1.6rem, 3.6vw, 2.5rem);
+            color: #ef233c;
+            letter-spacing: 6px;
+            text-shadow: 0 0 14px rgba(239, 35, 60, 0.85);
+        }
+
+        @keyframes floatLogo {
+            0%, 100% { transform: translateY(0) rotate(-0.6deg); }
+            50% { transform: translateY(-5px) rotate(0.6deg); }
+        }
+
+        .height-compare-box {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-around;
+            background: rgba(8, 3, 8, 0.82);
+            border: 2px solid #ef233c;
+            border-radius: 14px;
+            padding: 10px 12px 8px;
+            margin-bottom: 10px;
+            gap: 10px;
+        }
+
+        .hc-col {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+        }
+
+        .hc-bar-lovity {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #ff4d94;
+            border: 2px solid #fff;
+            box-shadow: 0 0 10px rgba(255, 77, 148, 0.85);
+        }
+
+        .hc-bar-leecher {
+            width: 44px;
+            height: 68px;
+            border-radius: 22px 22px 12px 12px;
+            background: linear-gradient(180deg, #ffd60a 0%, #9b2226 55%, #1a0307 100%);
+            border: 2.5px solid #ef233c;
+            box-shadow: 0 0 18px rgba(239, 35, 60, 0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+        }
+
+        .hc-label {
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: #ffe5f0;
+            text-align: center;
+            line-height: 1.15;
+        }
+
+        .mode-grid {
+            display: grid;
+            grid-template-columns: 1.08fr 1.12fr;
+            gap: 16px;
+            width: 100%;
+        }
+
+        @media (max-width: 820px) {
+            .mode-grid {
+                grid-template-columns: 1fr;
+                max-height: 62vh;
+                overflow-y: auto;
+                padding: 4px;
+            }
+        }
+
+        .mode-panel {
+            background: linear-gradient(180deg, #16121c 0%, #0b090f 100%);
+            border: 3px solid #3c2a4d;
+            border-radius: 22px;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 0 10px 24px rgba(0,0,0,0.85);
+            position: relative;
+        }
+
+        .mode-panel.featured {
+            border-color: #ef233c;
+            background: linear-gradient(180deg, #260c16 0%, #0e070b 100%);
+            box-shadow: 0 10px 28px rgba(239, 35, 60, 0.3);
+        }
+
+        .badge-new {
+            position: absolute;
+            top: -13px;
+            right: 18px;
+            background: linear-gradient(90deg, #d90429, #ff4d94);
+            color: #fff;
+            font-weight: 700;
+            font-size: 0.76rem;
+            padding: 3px 12px;
+            border-radius: 99px;
+            border: 2px solid #fff;
+            letter-spacing: 1.2px;
+        }
+
+        .panel-title {
+            font-family: 'Creepster', cursive;
+            font-size: 1.65rem;
+            letter-spacing: 2px;
+            margin-bottom: 4px;
+        }
+
+        .panel-sub {
+            font-size: 0.85rem;
+            color: #e6d5de;
+            line-height: 1.35;
+            margin-bottom: 12px;
+        }
+
+        .chapter-pills {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .chap-btn {
+            background: #14080e;
+            border: 2px solid #591d32;
+            border-radius: 12px;
+            padding: 8px 6px;
+            color: #ffd6e7;
+            font-family: 'Fredoka', sans-serif;
+            font-weight: 700;
+            font-size: 0.78rem;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.14s;
+        }
+
+        .chap-btn.active {
+            background: #590d22;
+            border-color: #ff4d6d;
+            color: #ffffff;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 14px rgba(239, 35, 60, 0.45);
+        }
+
+        .br-chars {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 7px;
+            margin-bottom: 10px;
+        }
+
+        .br-char-btn {
+            background: #120f17;
+            border: 3px solid #352b42;
+            border-radius: 14px;
+            padding: 8px 3px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            color: #fff;
+            font-family: 'Fredoka', sans-serif;
+            transition: all 0.14s;
+        }
+
+        .char-orb {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 2.5px solid #111;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            box-shadow: inset -4px -4px 8px rgba(0,0,0,0.45);
+        }
+
+        .br-char-btn.active[data-char="lovity"] { border-color: #ff4d94; background: #3b1024; }
+        .br-char-btn.active[data-char="verity"] { border-color: #ffd60a; background: #2e260a; }
+        .br-char-btn.active[data-char="falsity"] { border-color: #0096ff; background: #0c2238; }
+        .br-char-btn.active[data-char="cruelty"] { border-color: #ef233c; background: #380c13; }
+
+        .hat-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(0,0,0,0.45);
+            padding: 6px 12px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            font-size: 0.84rem;
+        }
+
+        .hat-cycle-btn {
+            background: #2b1d3d;
+            border: 2px solid #9d4edd;
+            color: #fff;
+            font-family: 'Fredoka', sans-serif;
+            font-weight: 700;
+            padding: 4px 12px;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        .settings-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            background: rgba(18, 8, 26, 0.95);
+            border: 2px solid #9d4edd;
+            padding: 8px 16px;
+            border-radius: 16px;
+            width: 100%;
+            box-shadow: 0 4px 16px rgba(157, 78, 221, 0.3);
+        }
+
+        .freaky-toggle-btn {
+            background: #241130;
+            border: 2px solid #7b2cbf;
+            color: #e0aaff;
+            font-family: 'Fredoka', sans-serif;
+            font-weight: 700;
+            padding: 5px 14px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.16s ease;
+        }
+
+        .freaky-toggle-btn.active {
+            background: linear-gradient(90deg, #7b2cbf, #c77dff);
+            border-color: #ffffff;
+            color: #ffffff;
+            box-shadow: 0 0 18px rgba(199, 125, 255, 0.9);
+        }
+
+        .arcade-btn {
+            width: 100%;
+            font-family: 'Titan One', cursive;
+            font-size: 1.2rem;
+            letter-spacing: 1px;
+            padding: 13px 16px;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: transform 0.1s, filter 0.14s;
+            text-align: center;
+        }
+
+        .arcade-btn:hover { filter: brightness(1.1); transform: translateY(-2px); }
+        .arcade-btn:active { transform: translateY(3px); }
+
+        .btn-story {
+            background: linear-gradient(180deg, #ef233c 0%, #800f2f 100%);
+            color: #ffffff;
+            border: 3px solid #ffb3c1;
+            box-shadow: 0 6px 0 #3b0412;
+        }
+
+        .btn-br {
+            background: linear-gradient(180deg, #70e000 0%, #2b9348 100%);
+            color: #071a03;
+            border: 3px solid #d8f3dc;
+            box-shadow: 0 6px 0 #113d1b;
+        }
+
+        .controls-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px 14px;
+            background: rgba(12, 8, 16, 0.94);
+            border: 2px solid #3c2a4d;
+            padding: 8px 14px;
+            border-radius: 14px;
+            font-size: 0.8rem;
+            width: 100%;
+        }
+
+        .key-pill {
+            background: #ff4d6d;
+            color: #1f0308;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 6px;
+            margin-right: 4px;
+            font-size: 0.74rem;
+        }
+
+        /* =========================================
+           IN-GAME 3D HUD
+           ========================================= */
+        #hud {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 15;
+        }
+
+        .hud-top-left {
+            position: absolute;
+            top: 14px;
+            left: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .minimap-wrap {
+            width: 144px;
+            height: 144px;
+            border-radius: 18px;
+            border: 3px solid #ef233c;
+            background: rgba(8, 5, 10, 0.92);
+            overflow: hidden;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.75);
+        }
+
+        #minimapCanvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .status-pill {
+            background: rgba(12, 6, 12, 0.92);
+            border: 2px solid #ff4d94;
+            border-radius: 12px;
+            padding: 6px 11px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-align: center;
+            color: #ffe5f0;
+            max-width: 240px;
+        }
+
+        .story-top-center {
+            position: absolute;
+            top: 14px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            width: min(92vw, 480px);
+        }
+
+        .objective-box {
+            background: rgba(18, 6, 12, 0.94);
+            border: 3px solid #ef233c;
+            border-radius: 16px;
+            padding: 8px 16px;
+            text-align: center;
+            width: 100%;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.75);
+        }
+
+        .obj-chap {
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            color: #ff758f;
+            text-transform: uppercase;
+        }
+
+        .obj-text {
+            font-size: 0.94rem;
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        .anger-panel {
+            background: rgba(14, 6, 8, 0.94);
+            border: 3px solid #ffd60a;
+            border-radius: 16px;
+            padding: 7px 14px;
+            width: 100%;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.75);
+        }
+
+        .anger-panel.leecher-mode {
+            border-color: #ef233c;
+            animation: pulseDanger 0.5s infinite alternate;
+        }
+
+        @keyframes pulseDanger {
+            from { box-shadow: 0 0 10px rgba(239, 35, 60, 0.45); }
+            to { box-shadow: 0 0 26px rgba(239, 35, 60, 1); }
+        }
+
+        .anger-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.78rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .anger-track {
+            height: 14px;
+            background: #0a0406;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 2px solid #4a1c24;
+        }
+
+        .anger-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ffd60a, #ff7b00, #ef233c);
+            transition: width 0.14s ease-out;
+        }
+
+        .hud-top-right {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 8px;
+        }
+
+        .top-badges {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            pointer-events: auto;
+        }
+
+        .stat-pill {
+            background: rgba(12, 8, 14, 0.92);
+            border: 3px solid #ef233c;
+            border-radius: 14px;
+            padding: 6px 12px;
+            font-weight: 700;
+            font-size: 0.92rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .icon-btn {
+            background: rgba(12, 8, 14, 0.92);
+            border: 3px solid #ff4d94;
+            color: #fff;
+            border-radius: 14px;
+            padding: 6px 11px;
+            font-size: 0.92rem;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        #killFeed {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 5px;
+            max-width: 320px;
+        }
+
+        .kill-entry {
+            background: rgba(16, 6, 10, 0.92);
+            border-left: 4px solid #ef233c;
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        #struggleOverlay {
+            position: fixed;
+            top: 38%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(45, 4, 12, 0.96);
+            border: 4px solid #ef233c;
+            border-radius: 22px;
+            padding: 16px 28px;
+            text-align: center;
+            z-index: 25;
+            box-shadow: 0 0 40px rgba(239, 35, 60, 0.95);
+            animation: shakeBox 0.1s infinite;
+            pointer-events: auto;
+        }
+
+        @keyframes shakeBox {
+            0% { transform: translate(-51%, -49%) rotate(-1.2deg); }
+            50% { transform: translate(-49%, -51%) rotate(1.2deg); }
+            100% { transform: translate(-50%, -50%) rotate(0deg); }
+        }
+
+        .struggle-title {
+            font-family: 'Creepster', cursive;
+            font-size: 2rem;
+            letter-spacing: 2px;
+            color: #ff758f;
+            margin-bottom: 6px;
+        }
+
+        .struggle-bar-bg {
+            width: 260px;
+            height: 18px;
+            background: #1a0408;
+            border: 2px solid #fff;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 8px auto 0;
+        }
+
+        .struggle-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ff4d94, #a3ff33);
+            width: 30%;
+        }
+
+        #dialogueBox {
+            position: fixed;
+            bottom: 155px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: min(94vw, 680px);
+            background: rgba(16, 6, 12, 0.96);
+            border: 4px solid #ef233c;
+            border-radius: 22px;
+            padding: 14px 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            z-index: 26;
+            pointer-events: auto;
+            box-shadow: 0 12px 32px rgba(0,0,0,0.9);
+            cursor: pointer;
+        }
+
+        .dlg-portrait {
+            width: 64px;
+            height: 64px;
+            border-radius: 16px;
+            background: #2b0915;
+            border: 3px solid #ef233c;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.2rem;
+            flex-shrink: 0;
+        }
+
+        .dlg-speaker {
+            font-family: 'Titan One', cursive;
+            font-size: 1.05rem;
+            color: #ff758f;
+            margin-bottom: 3px;
+        }
+
+        .dlg-text {
+            font-size: 0.96rem;
+            line-height: 1.35;
+            color: #f1faee;
+        }
+
+        .dlg-next {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #a3ff33;
+            margin-top: 5px;
+        }
+
+        .hud-bottom {
+            position: absolute;
+            bottom: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 7px;
+            width: min(95vw, 560px);
+        }
+
+        .bars-panel {
+            width: 100%;
+            background: rgba(12, 6, 12, 0.94);
+            border: 3px solid #ff4d94;
+            border-radius: 18px;
+            padding: 9px 14px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 7px 14px;
+        }
+
+        .bar-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.74rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .bar-track {
+            height: 14px;
+            background: #080408;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 2px solid #3d1c2e;
+        }
+
+        .bar-fill {
+            height: 100%;
+            transition: width 0.1s ease-out;
+        }
+
+        .hp-fill { background: linear-gradient(90deg, #d90429, #ff758f); }
+        .gas-fill { background: linear-gradient(90deg, #70e000, #ccff33); }
+        .ult-fill { background: linear-gradient(90deg, #ff4d94, #ffb3d1); }
+
+        .hotbar {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 6px;
+            width: 100%;
+            pointer-events: auto;
+        }
+
+        .slot-btn {
+            background: rgba(12, 6, 12, 0.92);
+            border: 2px solid #3d1c2e;
+            border-radius: 12px;
+            padding: 5px 4px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: #7d6272;
+            font-family: 'Fredoka', sans-serif;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .slot-btn.unlocked { color: #ffffff; border-color: #7a3b5c; }
+        .slot-btn.active { background: #4a0e27; border-color: #ff4d94; transform: translateY(-2px); }
+        .slot-key { position: absolute; top: 2px; left: 5px; font-size: 0.65rem; font-weight: 700; color: #ff7eb3; }
+        .slot-icon { font-size: 1.15rem; }
+        .slot-name { font-size: 0.66rem; font-weight: 700; max-width: 92%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+        /* 3D Center Reticle */
+        #crosshair3d {
+            position: fixed;
+            width: 26px;
+            height: 26px;
+            border: 2.5px solid #ff7eb3;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            z-index: 20;
+            box-shadow: 0 0 10px rgba(255, 77, 148, 0.8);
+        }
+
+        #crosshair3d::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 5px;
+            height: 5px;
+            background: #ffd60a;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        /* Floating 3D World Labels Overlay */
+        #floatingLabels {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 12;
+            overflow: hidden;
+        }
+
+        .world-tag {
+            position: absolute;
+            transform: translate(-50%, -100%);
+            font-weight: 700;
+            font-size: 0.82rem;
+            text-shadow: 0 2px 5px #000, 0 0 8px #000;
+            white-space: nowrap;
+        }
+
+        /* Touch Controls */
+        .touch-controls {
+            display: none;
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 18;
+        }
+
+        @media (pointer: coarse) {
+            .touch-controls { display: block; }
+            .hud-bottom { bottom: 108px; width: min(88vw, 420px); }
+        }
+
+        .touch-btn {
+            position: absolute;
+            pointer-events: auto;
+            border-radius: 50%;
+            border: 3px solid rgba(255,255,255,0.85);
+            font-family: 'Fredoka', sans-serif;
+            font-weight: 700;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #touchFire { right: 18px; bottom: 20px; width: 74px; height: 74px; background: rgba(112, 224, 0, 0.85); }
+        #touchDash { right: 102px; bottom: 20px; width: 58px; height: 58px; background: rgba(0, 150, 255, 0.85); font-size: 0.78rem; }
+        #touchInteract { right: 102px; bottom: 88px; width: 58px; height: 58px; background: rgba(255, 214, 10, 0.9); color: #241800; font-size: 0.75rem; }
+        #touchUlt  { right: 24px; bottom: 104px; width: 58px; height: 58px; background: rgba(255, 77, 148, 0.92); font-size: 0.78rem; }
+
+        .end-title {
+            font-family: 'Creepster', cursive;
+            font-size: clamp(2.4rem, 5.5vw, 4.2rem);
+            letter-spacing: 3px;
+            text-align: center;
+            margin-bottom: 10px;
+            filter: drop-shadow(0 6px 10px #000);
+        }
+
+        .stats-card {
+            background: #1a0b12;
+            border: 4px solid #ef233c;
+            border-radius: 24px;
+            padding: 20px 24px;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 12px 28px rgba(0,0,0,0.9);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .stat-box {
+            background: #0e0509;
+            border: 2px solid #591d32;
+            border-radius: 14px;
+            padding: 10px;
+            text-align: center;
+        }
+
+        .stat-num {
+            font-family: 'Titan One', cursive;
+            font-size: 1.5rem;
+            color: #ff758f;
+        }
+
+        .stat-lbl {
+            font-size: 0.74rem;
+            text-transform: uppercase;
+            color: #ffd6e7;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="threeContainer"></div>
+    <div class="horror-vignette"></div>
+    <div id="floatingLabels"></div>
+    <div id="crosshair3d" class="hidden"></div>
+
+    <!-- In-Game HUD -->
+    <div id="hud" class="hidden">
+        <div class="hud-top-left">
+            <div class="minimap-wrap">
+                <canvas id="minimapCanvas" width="144" height="144"></canvas>
+            </div>
+            <div class="status-pill" id="leftStatusPill">🕯️ Pier 9 Fog Dense</div>
+        </div>
+
+        <!-- Story Mode Objective & Verity Anger Meter -->
+        <div class="story-top-center hidden" id="storyTopHud">
+            <div class="objective-box">
+                <div class="obj-chap" id="storyChapLabel">CHAPTER 1: LOVITY & THE PIER 9 BOX</div>
+                <div class="obj-text" id="storyObjText">As Lovity, approach the cursed 3D crate and press [E] to inspect it!</div>
+            </div>
+            <div class="anger-panel" id="angerPanel">
+                <div class="anger-header">
+                    <span id="angerStateText" style="color:#ffd60a;">📦 VERITY STATE: DORMANT IN BOX</span>
+                    <span id="angerPctText" style="color:#ff9e00;">ANGER: 0%</span>
+                </div>
+                <div class="anger-track">
+                    <div class="anger-fill" id="angerFill" style="width:0%;"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="hud-top-right">
+            <div class="top-badges">
+                <div class="stat-pill" id="badgeOne">👥 <span id="badgeOneVal">18 / 18</span></div>
+                <div class="stat-pill" id="badgeTwo">💀 <span id="badgeTwoVal">0</span></div>
+                <button class="icon-btn" id="hudFreakyBtn" title="Toggle Freaky Verity Yams">🍠 OFF</button>
+                <button class="icon-btn" id="muteBtn" title="Toggle Sound">🔊</button>
+                <button class="icon-btn" id="menuReturnBtn" title="Main Menu">🏠</button>
+            </div>
+            <div id="killFeed"></div>
+        </div>
+
+        <!-- Leecher Jaw Struggle Prompt -->
+        <div id="struggleOverlay" class="hidden">
+            <div class="struggle-title">🦷 6.5M LEECHER HAS LOVITY IN ITS JAWS!</div>
+            <div style="font-weight:700; font-size:0.95rem;">MASH <span style="color:#ffd60a;">[SPACE]</span> OR <span style="color:#ffd60a;">CLICK</span> TO BREAK FREE!</div>
+            <div class="struggle-bar-bg">
+                <div class="struggle-bar-fill" id="struggleFill"></div>
+            </div>
+        </div>
+
+        <!-- Story Cutscene Dialogue Box -->
+        <div id="dialogueBox" class="hidden">
+            <div class="dlg-portrait" id="dlgPortrait">💖</div>
+            <div class="dlg-content">
+                <div class="dlg-speaker" id="dlgSpeaker">LOVITY (PROTAGONIST)</div>
+                <div class="dlg-text" id="dlgText">The fog on Pier 9 is freezing... and that wooden crate is breathing.</div>
+                <div class="dlg-next">Click or press [E] / [SPACE] to continue ▶</div>
+            </div>
+        </div>
+
+        <!-- Bottom Player Bars & Hotbar -->
+        <div class="hud-bottom">
+            <div class="bars-panel">
+                <div class="bar-group">
+                    <div class="bar-header">
+                        <span style="color:#ff8fa3;">❤️ Lovity HP</span>
+                        <span id="hpText">100 / 100</span>
+                    </div>
+                    <div class="bar-track">
+                        <div class="bar-fill hp-fill" id="hpBar" style="width:100%;"></div>
+                    </div>
+                </div>
+
+                <div class="bar-group">
+                    <div class="bar-header">
+                        <span style="color:#ccff33;">💨 Gas Boost</span>
+                        <span id="gasText">100%</span>
+                    </div>
+                    <div class="bar-track">
+                        <div class="bar-fill gas-fill" id="gasBar" style="width:100%;"></div>
+                    </div>
+                </div>
+
+                <div class="bar-group" style="grid-column: span 2;">
+                    <div class="bar-header">
+                        <span id="ultLabel" style="color:#ff7eb3;">💖 HEARTBREAKER SHOCKWAVE [Q]</span>
+                        <span id="ultPctText">0%</span>
+                    </div>
+                    <div class="bar-track">
+                        <div class="bar-fill ult-fill" id="ultBar" style="width:0%;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hotbar" id="hotbar"></div>
+        </div>
+    </div>
+
+    <!-- Mobile Touch Controls -->
+    <div class="touch-controls">
+        <button class="touch-btn" id="touchFire">BLAST</button>
+        <button class="touch-btn" id="touchDash">DASH</button>
+        <button class="touch-btn" id="touchInteract">USE [E]</button>
+        <button class="touch-btn" id="touchUlt">ULT [Q]</button>
+    </div>
+
+    <!-- Main Menu / Start Screen -->
+    <div id="startScreen" class="overlay">
+        <div class="menu-container">
+            <div class="game-logo">
+                <div class="logo-sub-hero">🕯️ 3D Horror Edition — Starring Lovity 🕯️</div>
+                <div class="logo-top">VERITY</div>
+                <div class="logo-mid">FART BLASTER</div>
+                <div class="logo-bot">ROYALE 3D</div>
+            </div>
+
+            <div class="mode-grid">
+                <!-- Story Mode Card -->
+                <div class="mode-panel featured">
+                    <div class="badge-new">3D HORROR CAMPAIGN</div>
+                    <div>
+                        <div class="panel-title" style="color:#ff758f;">📦 THE CURSED BOX OF VERITY</div>
+                        <div class="panel-sub">
+                            Survive as <strong>Lovity</strong> in a pitch-black 3D fog! Interacting with Verity's crate awakens the towering <strong>6.5-meter 3D Leecher</strong> that hunts and devours civilians—and <strong>YOU</strong>!
+                        </div>
+
+                        <div class="height-compare-box">
+                            <div class="hc-col">
+                                <div class="hc-bar-lovity"></div>
+                                <div class="hc-label">LOVITY<br><span style="color:#ff7eb3;">1.7m (3D Hero)</span></div>
+                            </div>
+                            <div style="font-size:0.8rem; font-weight:700; color:#ffd60a;">VS</div>
+                            <div class="hc-col">
+                                <div class="hc-bar-leecher">🦷</div>
+                                <div class="hc-label">3D LEECHER<br><span style="color:#ff4d6d;">6.5m (21.3 ft!)</span></div>
+                            </div>
+                        </div>
+
+                        <div class="chapter-pills" id="chapterPills">
+                            <button class="chap-btn active" data-chap="1">CH 1<br>Pier 9 Fog</button>
+                            <button class="chap-btn" data-chap="2">CH 2<br>6.5m Hunt</button>
+                            <button class="chap-btn" data-chap="3">CH 3<br>Smiles Night</button>
+                        </div>
+                    </div>
+
+                    <button class="arcade-btn btn-story" id="startStoryBtn">ENTER 3D HORROR STORY</button>
+                </div>
+
+                <!-- Battle Royale Mode Card -->
+                <div class="mode-panel">
+                    <div>
+                        <div class="panel-title" style="color:#9ef01a;">👑 3D NIGHTMARE ROYALE</div>
+                        <div class="panel-sub">
+                            18-player 3D arena shrouded in creeping toxic fog! Play as Lovity, Verity, Falsity, or Cruelty with full 3D blasters and Ultimates.
+                        </div>
+
+                        <div class="br-chars" id="brCharGrid">
+                            <button class="br-char-btn active" data-char="lovity">
+                                <div class="char-orb" style="background:#ff4d94;">💖</div>
+                                <span style="font-size:0.74rem; font-weight:700; color:#ff7eb3;">LOVITY</span>
+                            </button>
+                            <button class="br-char-btn" data-char="verity">
+                                <div class="char-orb" style="background:#ffd60a; color:#2b2100;">🙂</div>
+                                <span style="font-size:0.74rem; font-weight:700; color:#ffd60a;">VERITY</span>
+                            </button>
+                            <button class="br-char-btn" data-char="falsity">
+                                <div class="char-orb" style="background:#0096ff;">🙂</div>
+                                <span style="font-size:0.74rem; font-weight:700; color:#70c4ff;">FALSITY</span>
+                            </button>
+                            <button class="br-char-btn" data-char="cruelty">
+                                <div class="char-orb" style="background:#ef233c;">😈</div>
+                                <span style="font-size:0.74rem; font-weight:700; color:#ff758f;">CRUELTY</span>
+                            </button>
+                        </div>
+
+                        <div class="hat-row">
+                            <span>🎩 3D Headgear:</span>
+                            <button class="hat-cycle-btn" id="cycleHatBtn"><span id="hatNameLabel">💖 Heart Halo</span></button>
+                        </div>
+                    </div>
+
+                    <button class="arcade-btn btn-br" id="startBrBtn">DROP INTO 3D ROYALE</button>
+                </div>
+            </div>
+
+            <div class="settings-bar">
+                <div style="font-size:0.84rem; color:#f3d5ff;">
+                    ⚙️ <strong>HORROR SETTINGS:</strong> <span style="color:#c77dff;">Freaky Verity Yams</span> (Creepy 3D yam stalker with glowing eyes clings to Lovity)
+                </div>
+                <button class="freaky-toggle-btn" id="menuFreakyBtn">🍠 FREAKY YAMS: OFF</button>
+            </div>
+
+            <div class="controls-bar">
+                <div><span class="key-pill">WASD</span> Move 3D</div>
+                <div><span class="key-pill">Mouse</span> Aim</div>
+                <div><span class="key-pill">Click</span> Fart Blast</div>
+                <div><span class="key-pill">R-Click / Shift</span> Gas Dash</div>
+                <div><span class="key-pill">E</span> Inspect Box / Rally</div>
+                <div><span class="key-pill">Q / Space</span> Ultimate / Escape</div>
+                <div><span class="key-pill">1-5</span> Blasters</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- End / Chapter Outcome Screen -->
+    <div id="endScreen" class="overlay hidden">
+        <div class="end-title" id="endTitle">SURVIVED THE NIGHT!</div>
+        <div class="stats-card">
+            <p id="endSubtitle" style="text-align:center; font-size:1rem; color:#ffe5f0; font-weight:600; line-height:1.4;"></p>
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <div class="stat-num" id="statOneVal">#1</div>
+                    <div class="stat-lbl" id="statOneLbl">Placement</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-num" id="statTwoVal">0</div>
+                    <div class="stat-lbl" id="statTwoLbl">Eliminations</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-num" id="statThreeVal">0</div>
+                    <div class="stat-lbl" id="statThreeLbl">Damage</div>
+                </div>
+            </div>
+            <div style="display:flex; gap:10px;">
+                <button class="arcade-btn btn-story" id="endPrimaryBtn" style="font-size:1.15rem;">NEXT CHAPTER</button>
+                <button class="arcade-btn btn-br" id="endMenuBtn" style="font-size:1.15rem;">MAIN MENU</button>
+            </div>
+        </div>
+    </div>
+
+<script>
+/**
+ * VERITY FART BLASTER ROYALE 3D — HORROR EDITION
+ * Powered by Three.js + Procedural Horror & Fart Web Audio
+ */
+
+// ==========================================
+// 1. PROCEDURAL HORROR & FART AUDIO ENGINE
+// ==========================================
+class HorrorSoundEngine {
+    constructor() {
+        this.ctx = null;
+        this.muted = false;
+        this.droneStarted = false;
+    }
+
+    init() {
+        if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            this.ctx = new AudioCtx();
+        }
+        if (this.ctx.state === 'suspended') {
+            this.ctx.resume();
+        }
+        if (!this.droneStarted) {
+            this.droneStarted = true;
+            this.startAmbientDrone();
+        }
+    }
+
+    toggleMute() {
+        this.muted = !this.muted;
+        return this.muted;
+    }
+
+    startAmbientDrone() {
+        try {
+            const osc1 = this.ctx.createOscillator();
+            const osc2 = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc1.type = 'sawtooth';
+            osc2.type = 'sine';
+            osc1.frequency.setValueAtTime(42, this.ctx.currentTime);
+            osc2.frequency.setValueAtTime(44.5, this.ctx.currentTime);
+            const filter = this.ctx.createBiquadFilter();
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(110, this.ctx.currentTime);
+            gain.gain.setValueAtTime(0.045, this.ctx.currentTime);
+
+            osc1.connect(filter);
+            osc2.connect(filter);
+            filter.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc1.start();
+            osc2.start();
+        } catch (e) {}
+    }
+
+    playFart(type = 'poot', volume = 0.24) {
+        if (this.muted || !this.ctx) return;
+        try {
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            const filter = this.ctx.createBiquadFilter();
+            const lfo = this.ctx.createOscillator();
+            const lfoGain = this.ctx.createGain();
+
+            filter.type = 'lowpass';
+            let dur = 0.22;
+
+            if (type === 'poot') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(150 + Math.random() * 30, now);
+                osc.frequency.exponentialRampToValueAtTime(58, now + 0.16);
+                lfo.frequency.setValueAtTime(42, now);
+                lfoGain.gain.setValueAtTime(24, now);
+                filter.frequency.setValueAtTime(560, now);
+                gain.gain.setValueAtTime(volume, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+                dur = 0.18;
+            } else if (type === 'burrito') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(105, now);
+                osc.frequency.exponentialRampToValueAtTime(30, now + 0.32);
+                lfo.frequency.setValueAtTime(52, now);
+                lfoGain.gain.setValueAtTime(38, now);
+                filter.frequency.setValueAtTime(700, now);
+                gain.gain.setValueAtTime(volume * 1.25, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+                dur = 0.35;
+            } else if (type === 'turbo') {
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(210 + Math.random() * 50, now);
+                osc.frequency.exponentialRampToValueAtTime(88, now + 0.08);
+                lfo.frequency.setValueAtTime(48, now);
+                lfoGain.gain.setValueAtTime(20, now);
+                filter.frequency.setValueAtTime(620, now);
+                gain.gain.setValueAtTime(volume * 0.72, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+                dur = 0.1;
+            } else if (type === 'squeak') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(560, now);
+                osc.frequency.exponentialRampToValueAtTime(920, now + 0.07);
+                osc.frequency.exponentialRampToValueAtTime(320, now + 0.21);
+                lfo.frequency.setValueAtTime(60, now);
+                lfoGain.gain.setValueAtTime(32, now);
+                filter.frequency.setValueAtTime(1500, now);
+                gain.gain.setValueAtTime(volume * 0.85, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+                dur = 0.23;
+            } else {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(type === 'dash' ? 140 : 90, now);
+                osc.frequency.exponentialRampToValueAtTime(type === 'dash' ? 270 : 26, now + 0.15);
+                osc.frequency.exponentialRampToValueAtTime(34, now + 0.38);
+                lfo.frequency.setValueAtTime(45, now);
+                lfoGain.gain.setValueAtTime(28, now);
+                filter.frequency.setValueAtTime(660, now);
+                gain.gain.setValueAtTime(volume * 1.25, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+                dur = 0.42;
+            }
+
+            lfo.connect(lfoGain);
+            lfoGain.connect(osc.frequency);
+            osc.connect(filter);
+            filter.connect(gain);
+            gain.connect(this.ctx.destination);
+            lfo.start(now);
+            osc.start(now);
+            lfo.stop(now + dur);
+            osc.stop(now + dur);
+        } catch (e) {}
+    }
+
+    playHorrorScreech() {
+        if (this.muted || !this.ctx) return;
+        try {
+            const now = this.ctx.currentTime;
+            const osc1 = this.ctx.createOscillator();
+            const osc2 = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc1.type = 'sawtooth';
+            osc2.type = 'square';
+            osc1.frequency.setValueAtTime(180, now);
+            osc1.frequency.exponentialRampToValueAtTime(36, now + 0.95);
+            osc2.frequency.setValueAtTime(193, now);
+            osc2.frequency.exponentialRampToValueAtTime(39, now + 0.95);
+            gain.gain.setValueAtTime(0.35, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 1.0);
+            osc1.connect(gain);
+            osc2.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc1.start(now);
+            osc2.start(now);
+            osc1.stop(now + 1.02);
+            osc2.stop(now + 1.02);
+        } catch (e) {}
+    }
+
+    playBoxKnock(anger = 0) {
+        if (this.muted || !this.ctx) return;
+        try {
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(190 - anger * 0.7, now);
+            osc.frequency.exponentialRampToValueAtTime(60, now + 0.12);
+            gain.gain.setValueAtTime(0.3, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.15);
+        } catch (e) {}
+    }
+
+    playGiantStomp() {
+        if (this.muted || !this.ctx) return;
+        try {
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(72, now);
+            osc.frequency.exponentialRampToValueAtTime(22, now + 0.28);
+            gain.gain.setValueAtTime(0.32, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.31);
+        } catch (e) {}
+    }
+
+    playHeartbeat() {
+        if (this.muted || !this.ctx) return;
+        try {
+            const now = this.ctx.currentTime;
+            [0, 0.16].forEach((offset, idx) => {
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(idx === 0 ? 64 : 52, now + offset);
+                osc.frequency.exponentialRampToValueAtTime(28, now + offset + 0.12);
+                gain.gain.setValueAtTime(0.24, now + offset);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.13);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now + offset);
+                osc.stop(now + offset + 0.14);
+            });
+        } catch (e) {}
+    }
+
+    playFreakyWhisper() {
+        if (this.muted || !this.ctx) return;
+        try {
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const lfo = this.ctx.createOscillator();
+            const lfoGain = this.ctx.createGain();
+            const gain = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(280, now);
+            osc.frequency.linearRampToValueAtTime(185, now + 0.36);
+            lfo.frequency.setValueAtTime(15, now);
+            lfoGain.gain.setValueAtTime(30, now);
+            gain.gain.setValueAtTime(0.16, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+            lfo.connect(lfoGain);
+            lfoGain.connect(osc.frequency);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            lfo.start(now);
+            osc.start(now);
+            lfo.stop(now + 0.4);
+            osc.stop(now + 0.4);
+        } catch (e) {}
+    }
+
+    playPickup() {
+        if (this.muted || !this.ctx) return;
+        try {
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(440, now);
+            osc.frequency.exponentialRampToValueAtTime(840, now + 0.13);
+            gain.gain.setValueAtTime(0.16, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.15);
+        } catch (e) {}
+    }
+
+    playFanfare() {
+        if (this.muted || !this.ctx) return;
+        try {
+            const notes = [392, 493.88, 587.33, 783.99];
+            notes.forEach((freq, idx) => {
+                const now = this.ctx.currentTime + idx * 0.07;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(freq, now);
+                gain.gain.setValueAtTime(0.18, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.25);
+            });
+        } catch (e) {}
+    }
+}
+
+const sfx = new HorrorSoundEngine();
+
+// ==========================================
+// 2. DATA CONSTANTS (1 unit = 1 meter in 3D!)
+// ==========================================
+const CHARACTERS = {
+    lovity: { id: 'lovity', name: 'LOVITY', hex: 0xff4d94, css: '#ff4d94', isLovity: true, speedMult: 1.12, fireRateMult: 0.86, damageMult: 1.08, ultName: 'HEARTBREAKER SHOCKWAVE' },
+    verity: { id: 'verity', name: 'VERITY', hex: 0xffd60a, css: '#ffd60a', isLovity: false, speedMult: 1.05, fireRateMult: 0.84, damageMult: 1.0, ultName: 'LEECHER ROAR' },
+    falsity: { id: 'falsity', name: 'FALSITY', hex: 0x0096ff, css: '#0096ff', isLovity: false, speedMult: 1.16, fireRateMult: 0.92, damageMult: 1.0, ultName: 'PHANTOM DECOYS' },
+    cruelty: { id: 'cruelty', name: 'CRUELTY', hex: 0xef233c, css: '#ef233c', isLovity: false, speedMult: 0.98, fireRateMult: 1.0, damageMult: 1.24, ultName: 'HELLFIRE NOVA' }
+};
+
+const HATS = ['💖 Heart Halo', '👑 Crown', '🪠 Plunger', '🚁 Propeller', 'None'];
+
+const WEAPON_LIST = [
+    { id: 'poot', slot: 1, icon: '💨', name: 'Classic Poot', hex: 0x9ef01a, damage: 24, speed: 34, range: 26, cooldown: 0.25, gasCost: 0, pellets: 1, spread: 0.04, radius: 0.35, recoil: 1.8, sound: 'poot', pierce: false, explosive: false },
+    { id: 'burrito', slot: 2, icon: '🌯', name: 'Bean Shotgun', hex: 0xff9f1c, damage: 20, speed: 30, range: 18, cooldown: 0.56, gasCost: 8, pellets: 5, spread: 0.34, radius: 0.3, recoil: 5.5, sound: 'burrito', pierce: false, explosive: false },
+    { id: 'turbo', slot: 3, icon: '🌪️', name: 'Turbo Toot', hex: 0xccff33, damage: 15, speed: 38, range: 24, cooldown: 0.09, gasCost: 2, pellets: 1, spread: 0.12, radius: 0.26, recoil: 2.2, sound: 'turbo', pierce: false, explosive: false },
+    { id: 'sniper', slot: 4, icon: '🎯', name: 'Silent Deadly', hex: 0xb5179e, damage: 72, speed: 62, range: 44, cooldown: 0.76, gasCost: 11, pellets: 1, spread: 0.005, radius: 0.28, recoil: 4.5, sound: 'squeak', pierce: true, explosive: false },
+    { id: 'nuclear', slot: 5, icon: '🌶️', name: 'Thunder Clap', hex: 0xff4d6d, damage: 64, speed: 28, range: 32, cooldown: 0.84, gasCost: 14, pellets: 1, spread: 0.02, radius: 0.48, recoil: 5.0, sound: 'nuclear', pierce: false, explosive: true }
+];
+
+const FOOD_TYPES = [
+    { id: 'beans', emoji: '🥫', name: 'Baked Beans', hex: 0xe63946, gas: 42, hp: 18, ult: 15 },
+    { id: 'taco', emoji: '🌮', name: 'Mega Burrito', hex: 0xf4a261, gas: 38, hp: 24, ult: 15 },
+    { id: 'chili', emoji: '🌶️', name: 'Fire Chili', hex: 0xd90429, gas: 60, hp: 12, ult: 22 },
+    { id: 'pepto', emoji: '🧴', name: 'Pepto-Heal', hex: 0xff7eb3, gas: 25, hp: 45, ult: 10 }
+];
+
+const FREAKY_YAM_QUOTES = [
+    "Why did you step 2 meters away from me, Lovity...?",
+    "I'm a 3D yam with Verity's smile. We are NEVER parting.",
+    "Don't look at Falsity or Cruelty. Look at YOUR YAM.",
+    "I crawled out of the dark fog just for you...",
+    "If you dash away again I'll cling even tighter..."
+];
+
+// ==========================================
+// 3. THREE.JS 3D SCENE & GLOBAL STATE
+// ==========================================
+const container = document.getElementById('threeContainer');
+const miniCanvas = document.getElementById('minimapCanvas');
+const miniCtx = miniCanvas.getContext('2d');
+const labelsContainer = document.getElementById('floatingLabels');
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x06040a);
+scene.fog = new THREE.FogExp2(0x08040c, 0.026);
+
+const camera3d = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 160);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+container.appendChild(renderer.domElement);
+
+// Eerie Horror Lighting
+const ambientLight = new THREE.AmbientLight(0x2a182e, 0.75);
+scene.add(ambientLight);
+
+const moonLight = new THREE.DirectionalLight(0x8899cc, 0.65);
+moonLight.position.set(25, 45, 20);
+moonLight.castShadow = true;
+moonLight.shadow.mapSize.width = 1024;
+moonLight.shadow.mapSize.height = 1024;
+scene.add(moonLight);
+
+// Lovity's Pink Flashlight / Lantern Aura
+const playerLantern = new THREE.PointLight(0xff7eb3, 2.2, 22);
+scene.add(playerLantern);
+
+// Leecher's Hellish Crimson Light
+const leecherLight = new THREE.PointLight(0xef233c, 0, 26);
+scene.add(leecherLight);
+
+// World Ground & Dynamic Entity Group
+let worldGroup = new THREE.Group();
+scene.add(worldGroup);
+
+let activeMode = 'menu';
+let selectedChapter = 1;
+let selectedBrChar = 'lovity';
+let selectedHatIdx = 0;
+let freakyYamsEnabled = false;
+
+let arenaHalfSize = 48; // 96m x 96m 3D horror arena
+let lastTime = 0;
+let screenShake = 0;
+let heartbeatTimer = 0;
+
+let players = [];
+let projectiles = [];
+let particles3d = [];
+let lootItems = [];
+let obstacles = [];
+let freakyYam = null;
+let storyState = null;
+let stormRadius = 56;
+let stormRingMesh = null;
+
+const keys = {};
+const mouseNDC = new THREE.Vector2(0, 0);
+const raycaster = new THREE.Raycaster();
+const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.9);
+const aimPoint3D = new THREE.Vector3(0, 0.9, 0);
+
+// ==========================================
+// 4. 3D MODEL BUILDERS
+// ==========================================
+function createSmileMesh(spec, hat) {
+    const group = new THREE.Group();
+
+    // Body Sphere (1.7m tall total)
+    const bodyGeo = new THREE.SphereGeometry(0.78, 24, 20);
+    const bodyMat = new THREE.MeshStandardMaterial({
+        color: spec.hex,
+        roughness: 0.35,
+        metalness: 0.1,
+        emissive: spec.hex,
+        emissiveIntensity: 0.18
+    });
+    const body = new THREE.Mesh(bodyGeo, bodyMat);
+    body.position.y = 0.85;
+    body.castShadow = true;
+    body.receiveShadow = true;
+    group.add(body);
+
+    // Eyes facing +Z
+    const eyeMat = new THREE.MeshBasicMaterial({ color: spec.isLovity ? 0xffffff : 0x111111 });
+    const eyeGeo = new THREE.SphereGeometry(0.13, 12, 12);
+    const leftEye = new THREE.Mesh(eyeGeo, eyeMat);
+    leftEye.position.set(-0.26, 1.02, 0.68);
+    const rightEye = new THREE.Mesh(eyeGeo, eyeMat);
+    rightEye.position.set(0.26, 1.02, 0.68);
+    group.add(leftEye, rightEye);
+
+    // Glowing Smile Arc
+    const smileGeo = new THREE.TorusGeometry(0.32, 0.055, 8, 20, Math.PI * 0.85);
+    const smileMat = new THREE.MeshBasicMaterial({ color: spec.isLovity ? 0xffffff : 0x111111 });
+    const smile = new THREE.Mesh(smileGeo, smileMat);
+    smile.position.set(0, 0.82, 0.72);
+    smile.rotation.z = Math.PI * 1.08;
+    group.add(smile);
+
+    // Blaster Barrel
+    const gunGeo = new THREE.CylinderGeometry(0.12, 0.16, 0.85, 12);
+    gunGeo.rotateX(Math.PI / 2);
+    const gunMat = new THREE.MeshStandardMaterial({ color: 0x9ef01a, emissive: 0x38b000, emissiveIntensity: 0.3 });
+    const gun = new THREE.Mesh(gunGeo, gunMat);
+    gun.position.set(0.65, 0.82, 0.45);
+    group.add(gun);
+    group.userData.gun = gun;
+
+    // 3D Headgear
+    if (hat && hat !== 'None') {
+        if (hat.includes('Halo')) {
+            const halo = new THREE.Mesh(
+                new THREE.TorusGeometry(0.45, 0.06, 10, 24),
+                new THREE.MeshBasicMaterial({ color: 0xff9ec6 })
+            );
+            halo.rotation.x = Math.PI / 2;
+            halo.position.y = 1.82;
+            group.add(halo);
+        } else if (hat.includes('Crown')) {
+            const crown = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.42, 0.35, 0.32, 8),
+                new THREE.MeshStandardMaterial({ color: 0xffd60a, emissive: 0xffaa00, emissiveIntensity: 0.35 })
+            );
+            crown.position.y = 1.75;
+            group.add(crown);
+        } else {
+            const top = new THREE.Mesh(
+                new THREE.ConeGeometry(0.32, 0.45, 12),
+                new THREE.MeshStandardMaterial({ color: 0x00bbf9 })
+            );
+            top.position.y = 1.78;
+            group.add(top);
+        }
+    }
+
+    return group;
+}
+
+function createVerityBoxAndLeecherMesh() {
+    const root = new THREE.Group();
+
+    // 1. Cursed Shipping Box
+    const boxGroup = new THREE.Group();
+    const crateGeo = new THREE.BoxGeometry(2.6, 2.6, 2.6);
+    const crateMat = new THREE.MeshStandardMaterial({
+        color: 0x8d5524,
+        roughness: 0.85,
+        emissive: 0x3b090c,
+        emissiveIntensity: 0.25
+    });
+    const crate = new THREE.Mesh(crateGeo, crateMat);
+    crate.position.y = 1.3;
+    crate.castShadow = true;
+    boxGroup.add(crate);
+
+    // Glowing Eye Slit inside Crate
+    const slitMat = new THREE.MeshBasicMaterial({ color: 0xffd60a });
+    const eye1 = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 10), slitMat);
+    eye1.position.set(-0.42, 1.5, 1.31);
+    const eye2 = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 10), slitMat);
+    eye2.position.set(0.42, 1.5, 1.31);
+    boxGroup.add(eye1, eye2);
+    root.add(boxGroup);
+
+    // 2. Towering 6.5-Meter 3D Leecher Horror Form
+    const leecherGroup = new THREE.Group();
+    leecherGroup.visible = false;
+
+    // Towering 6.5m Torso Column
+    const torsoGeo = new THREE.CylinderGeometry(1.15, 1.65, 6.5, 20);
+    const torsoMat = new THREE.MeshStandardMaterial({
+        color: 0x9b001c,
+        roughness: 0.4,
+        emissive: 0x45000a,
+        emissiveIntensity: 0.45
+    });
+    const torso = new THREE.Mesh(torsoGeo, torsoMat);
+    torso.position.y = 3.25;
+    torso.castShadow = true;
+    leecherGroup.add(torso);
+
+    // Giant Glowing Yellow Verity Eyes at 5.4m height
+    const lEyeMat = new THREE.MeshBasicMaterial({ color: 0xffd60a });
+    const lEye1 = new THREE.Mesh(new THREE.SphereGeometry(0.34, 14, 14), lEyeMat);
+    lEye1.position.set(-0.55, 5.4, 1.12);
+    const lEye2 = new THREE.Mesh(new THREE.SphereGeometry(0.34, 14, 14), lEyeMat);
+    lEye2.position.set(0.55, 5.4, 1.12);
+    leecherGroup.add(lEye1, lEye2);
+
+    // Gaping Multi-Tooth Lamprey Maw at 3.8m
+    const mawVoid = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.88, 0.88, 0.5, 18),
+        new THREE.MeshBasicMaterial({ color: 0x050002 })
+    );
+    mawVoid.rotation.x = Math.PI / 2;
+    mawVoid.position.set(0, 3.8, 1.18);
+    leecherGroup.add(mawVoid);
+
+    const toothMat = new THREE.MeshBasicMaterial({ color: 0xfff3b0 });
+    for (let t = 0; t < 12; t++) {
+        const ang = (t / 12) * Math.PI * 2;
+        const tooth = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.42, 6), toothMat);
+        tooth.position.set(Math.cos(ang) * 0.72, 3.8 + Math.sin(ang) * 0.72, 1.35);
+        tooth.rotation.z = ang + Math.PI / 2;
+        leecherGroup.add(tooth);
+    }
+
+    // Writhing Tentacles
+    for (let k = -1; k <= 1; k += 2) {
+        const arm = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.22, 0.35, 3.8, 10),
+            torsoMat
+        );
+        arm.position.set(k * 1.65, 2.8, 0.6);
+        arm.rotation.z = k * -0.45;
+        arm.rotation.x = 0.4;
+        leecherGroup.add(arm);
+    }
+
+    root.add(leecherGroup);
+    root.userData.boxGroup = boxGroup;
+    root.userData.leecherGroup = leecherGroup;
+    return root;
+}
+
+function createFreakyYam3DMesh() {
+    const group = new THREE.Group();
+    const yamMat = new THREE.MeshStandardMaterial({
+        color: 0x5a189a,
+        roughness: 0.6,
+        emissive: 0x3c096c,
+        emissiveIntensity: 0.5
+    });
+    const tuber = new THREE.Mesh(new THREE.SphereGeometry(0.65, 16, 16), yamMat);
+    tuber.scale.set(0.85, 1.35, 0.85);
+    tuber.position.y = 0.95;
+    tuber.castShadow = true;
+    group.add(tuber);
+
+    // Glowing Unblinking Eyes
+    const eyeMat = new THREE.MeshBasicMaterial({ color: 0xfff0f3 });
+    const pupilMat = new THREE.MeshBasicMaterial({ color: 0x000000 });
+    [-0.22, 0.22].forEach((ox) => {
+        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 10), eyeMat);
+        eye.position.set(ox, 1.15, 0.48);
+        const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 8), pupilMat);
+        pupil.position.set(ox, 1.15, 0.61);
+        group.add(eye, pupil);
+    });
+
+    // Uncanny Yellow Verity Smile
+    const smile = new THREE.Mesh(
+        new THREE.TorusGeometry(0.28, 0.05, 8, 16, Math.PI * 0.85),
+        new THREE.MeshBasicMaterial({ color: 0xffd60a })
+    );
+    smile.position.set(0, 0.88, 0.52);
+    smile.rotation.z = Math.PI * 1.08;
+    group.add(smile);
+
+    return group;
+}
+
+// ==========================================
+// 5. WORLD & MENU INITIALIZATION
+// ==========================================
+function clearWorld3D() {
+    while (worldGroup.children.length > 0) {
+        worldGroup.remove(worldGroup.children[0]);
+    }
+    labelsContainer.innerHTML = '';
+    players = [];
+    projectiles = [];
+    particles3d = [];
+    lootItems = [];
+    obstacles = [];
+    freakyYam = null;
+    stormRingMesh = null;
+    leecherLight.intensity = 0;
+    document.getElementById('killFeed').innerHTML = '';
+    document.getElementById('struggleOverlay').classList.add('hidden');
+    document.getElementById('dialogueBox').classList.add('hidden');
+}
+
+function build3DArenaEnvironment(isHorrorStory) {
+    // Ground Plane
+    const size = arenaHalfSize * 2;
+    const groundGeo = new THREE.PlaneGeometry(size, size, 32, 32);
+    groundGeo.rotateX(-Math.PI / 2);
+    const groundMat = new THREE.MeshStandardMaterial({
+        color: isHorrorStory ? 0x16141c : 0x172617,
+        roughness: 0.9,
+        metalness: 0.05
+    });
+    const ground = new THREE.Mesh(groundGeo, groundMat);
+    ground.receiveShadow = true;
+    worldGroup.add(ground);
+
+    // Subtle Grid Lines
+    const grid = new THREE.GridHelper(size, 32, isHorrorStory ? 0x4a1525 : 0x2d5a27, isHorrorStory ? 0x211826 : 0x1d3b1a);
+    grid.position.y = 0.02;
+    worldGroup.add(grid);
+
+    // Perimeter Horror Walls
+    const wallMat = new THREE.MeshStandardMaterial({
+        color: 0x120a14,
+        emissive: 0x3b041c,
+        emissiveIntensity: 0.25
+    });
+    const wallPositions = [
+        [0, 2, -arenaHalfSize, size, 4, 1],
+        [0, 2, arenaHalfSize, size, 4, 1],
+        [-arenaHalfSize, 2, 0, 1, 4, size],
+        [arenaHalfSize, 2, 0, 1, 4, size]
+    ];
+    wallPositions.forEach(([x, y, z, w, h, d]) => {
+        const wall = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), wallMat);
+        wall.position.set(x, y, z);
+        worldGroup.add(wall);
+    });
+
+    // Spooky Pillars, Explosive Barrels, and Porta-Potties
+    const propTypes = ['barrel', 'potty', 'pillar'];
+    for (let i = 0; i < 34; i++) {
+        const type = propTypes[i % propTypes.length];
+        const px = (Math.random() - 0.5) * (size - 16);
+        const pz = (Math.random() - 0.5) * (size - 16);
+        if (Math.hypot(px, pz) < 9) continue;
+
+        let mesh;
+        let radius = 1.0;
+        let hp = 45;
+        if (type === 'barrel') {
+            mesh = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.75, 0.75, 1.8, 14),
+                new THREE.MeshStandardMaterial({ color: 0xd90429, emissive: 0x590d22, emissiveIntensity: 0.35 })
+            );
+            mesh.position.set(px, 0.9, pz);
+            radius = 0.85;
+            hp = 35;
+        } else if (type === 'potty') {
+            mesh = new THREE.Mesh(
+                new THREE.BoxGeometry(1.6, 2.8, 1.6),
+                new THREE.MeshStandardMaterial({ color: 0x0077b6, roughness: 0.6 })
+            );
+            mesh.position.set(px, 1.4, pz);
+            radius = 1.05;
+            hp = 50;
+        } else {
+            mesh = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.9, 1.1, 5.2, 10),
+                new THREE.MeshStandardMaterial({ color: 0x2b2933, roughness: 0.95 })
+            );
+            mesh.position.set(px, 2.6, pz);
+            radius = 1.05;
+            hp = 9999;
+        }
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        worldGroup.add(mesh);
+        obstacles.push({ type, x: px, z: pz, radius, hp, mesh });
+    }
+
+    // Floating 3D Food & Blaster Pickups
+    for (let i = 0; i < 26; i++) {
+        const isWeapon = i % 4 === 0;
+        const lx = (Math.random() - 0.5) * (size - 14);
+        const lz = (Math.random() - 0.5) * (size - 14);
+        if (isWeapon) {
+            const wIdx = 1 + (i % (WEAPON_LIST.length - 1));
+            const w = WEAPON_LIST[wIdx];
+            const mesh = new THREE.Mesh(
+                new THREE.OctahedronGeometry(0.55, 0),
+                new THREE.MeshStandardMaterial({ color: w.hex, emissive: w.hex, emissiveIntensity: 0.5 })
+            );
+            mesh.position.set(lx, 0.9, lz);
+            worldGroup.add(mesh);
+            lootItems.push({ kind: 'weapon', weaponIdx: wIdx, label: `${w.icon} ${w.name}`, x: lx, z: lz, mesh });
+        } else {
+            const food = FOOD_TYPES[i % FOOD_TYPES.length];
+            const mesh = new THREE.Mesh(
+                new THREE.BoxGeometry(0.65, 0.65, 0.65),
+                new THREE.MeshStandardMaterial({ color: food.hex, emissive: food.hex, emissiveIntensity: 0.4 })
+            );
+            mesh.position.set(lx, 0.85, lz);
+            worldGroup.add(mesh);
+            lootItems.push({ kind: 'food', food, label: `${food.emoji} ${food.name}`, x: lx, z: lz, mesh });
+        }
+    }
+}
+
+function createEntity3D({ id, name, charId, x, z, isPlayer = false, isAlly = false, hat = 'None', unlockedAll = false }) {
+    const spec = CHARACTERS[charId] || CHARACTERS.lovity;
+    const mesh = createSmileMesh(spec, hat);
+    mesh.position.set(x, 0, z);
+    worldGroup.add(mesh);
+
+    return {
+        id,
+        name,
+        charId,
+        charSpec: spec,
+        x,
+        z,
+        vx: 0,
+        vz: 0,
+        radius: 0.82,
+        angle: 0,
+        hp: 100,
+        maxHp: 100,
+        gas: 100,
+        maxGas: 100,
+        ult: 35,
+        weaponIdx: 0,
+        unlockedWeapons: unlockedAll ? [true, true, true, true, true] : [true, false, false, false, false],
+        cooldown: 0,
+        dashTimer: 0,
+        stunTimer: 0,
+        kills: 0,
+        damageDealt: 0,
+        alive: true,
+        isPlayer,
+        isAlly,
+        mesh,
+        aiTimer: Math.random() * 1.2,
+        aiMoveAngle: Math.random() * Math.PI * 2
+    };
+}
+
+function spawnFreakyYam3D(target) {
+    if (!freakyYamsEnabled || !target) {
+        if (freakyYam && freakyYam.mesh) worldGroup.remove(freakyYam.mesh);
+        freakyYam = null;
+        return;
+    }
+    const mesh = createFreakyYam3DMesh();
+    mesh.position.set(target.x - 3.2, 0, target.z + 2.4);
+    worldGroup.add(mesh);
+
+    freakyYam = {
+        x: target.x - 3.2,
+        z: target.z + 2.4,
+        attachment: 68,
+        clinging: false,
+        quoteTimer: 2.0,
+        pulseTime: 0,
+        mesh
+    };
+    spawn3DAlert(freakyYam.x, 2.2, freakyYam.z, '🍠 FREAKY VERITY YAM EMERGED!', '#e0aaff');
+}
+
+function startStoryChapter3D(chapNum) {
+    sfx.init();
+    selectedChapter = chapNum;
+    activeMode = 'story';
+    arenaHalfSize = 42;
+    clearWorld3D();
+    scene.fog = new THREE.FogExp2(0x09040d, 0.032);
+
+    document.getElementById('startScreen').classList.add('hidden');
+    document.getElementById('endScreen').classList.add('hidden');
+    document.getElementById('hud').classList.remove('hidden');
+    document.getElementById('storyTopHud').classList.remove('hidden');
+    document.getElementById('crosshair3d').classList.remove('hidden');
+
+    build3DArenaEnvironment(true);
+
+    const lovity = createEntity3D({
+        id: 'lovity_hero',
+        name: 'LOVITY',
+        charId: 'lovity',
+        x: 0,
+        z: 14,
+        isPlayer: true,
+        hat: '💖 Heart Halo',
+        unlockedAll: chapNum >= 2
+    });
+    players.push(lovity);
+
+    // North Safe Bunker Zone Ring
+    const bunkerRing = new THREE.Mesh(
+        new THREE.RingGeometry(4.2, 4.8, 32),
+        new THREE.MeshBasicMaterial({ color: 0xa3ff33, side: THREE.DoubleSide })
+    );
+    bunkerRing.rotation.x = -Math.PI / 2;
+    bunkerRing.position.set(0, 0.05, -32);
+    worldGroup.add(bunkerRing);
+
+    // Cursed Box & 6.5m Leecher Mesh
+    const verityRoot = createVerityBoxAndLeecherMesh();
+    verityRoot.position.set(0, 0, 0);
+    worldGroup.add(verityRoot);
+
+    const civilians = [];
+    const civHexes = [0x00f5d4, 0xffbe0b, 0xfb5607, 0x8338ec, 0x3a86ff, 0xff006e];
+    for (let i = 0; i < 6; i++) {
+        const ang = (i / 6) * Math.PI * 2;
+        const cx = Math.cos(ang) * 9.5;
+        const cz = Math.sin(ang) * 9.5;
+        const cMesh = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.45, 0.45, 1.5, 12),
+            new THREE.MeshStandardMaterial({ color: civHexes[i % civHexes.length] })
+        );
+        cMesh.position.set(cx, 0.75, cz);
+        cMesh.castShadow = true;
+        worldGroup.add(cMesh);
+        civilians.push({ id: `civ_${i}`, x: cx, z: cz, state: 'wandering', pokeTimer: 1.8 + i * 0.8, mesh: cMesh });
+    }
+
+    storyState = {
+        chapter: chapNum,
+        anger: chapNum === 1 ? 0 : 100,
+        form: chapNum === 1 ? 'box' : 'leecher',
+        verity: {
+            x: 0,
+            z: 0,
+            radius: chapNum === 1 ? 1.5 : 2.1,
+            hp: chapNum === 3 ? 950 : 680,
+            maxHp: chapNum === 3 ? 950 : 680,
+            stepTimer: 0,
+            pulse: 0,
+            mesh: verityRoot
+        },
+        civilians,
+        safeBunker: { x: 0, z: -32, radius: 4.8 },
+        eatenCount: 0,
+        savedCount: 0,
+        grabbedPlayer: false,
+        escapeProgress: 0,
+        dialogueQueue: [],
+        dialogueActive: false
+    };
+
+    if (chapNum >= 2) {
+        verityRoot.userData.boxGroup.visible = false;
+        verityRoot.userData.leecherGroup.visible = true;
+        leecherLight.intensity = 3.2;
+    }
+
+    if (chapNum === 1) {
+        document.getElementById('storyChapLabel').textContent = 'CHAPTER 1: LOVITY & THE PIER 9 BOX';
+        document.getElementById('storyObjText').textContent = 'Walk up to the cursed 3D crate and press [E] to inspect it!';
+        queueDialogue([
+            { speaker: 'LOVITY (PROTAGONIST)', portrait: '💖', text: 'The 3D fog on Pier 9 is pitch-black... and something 6.5 meters tall is coiled inside that wooden crate.' },
+            { speaker: 'PIER 9 BYSTANDERS', portrait: '😨', text: 'Press [E] near the box—or watch Verity grow madder with every interaction!' }
+        ]);
+    } else if (chapNum === 2) {
+        document.getElementById('storyChapLabel').textContent = 'CHAPTER 2: 6.5M LEECHER HUNT';
+        document.getElementById('storyObjText').textContent = 'Press [E] near civilians to rally them to the North Safe Bunker!';
+        sfx.playHorrorScreech();
+        queueDialogue([
+            { speaker: '6.5M VERITY LEECHER', portrait: '🦷', text: 'RRRAAAGHH!! YOU INTERACTED TOO MUCH, LOVITY! NOW 6.5-METER LEECHER FEEDS!' },
+            { speaker: 'LOVITY (PROTAGONIST)', portrait: '💖', text: 'He towers 6.5 meters over the pier! Rally the civilians with [E] and escort them North!' }
+        ]);
+    } else {
+        document.getElementById('storyChapLabel').textContent = 'CHAPTER 3: SMILES NIGHTMARE SQUAD';
+        document.getElementById('storyObjText').textContent = 'Team up with Falsity & Cruelty to blast 6.5m Leecher!';
+        players.push(createEntity3D({ id: 'ally_falsity', name: 'FALSITY', charId: 'falsity', x: -3.5, z: 15, isAlly: true, hat: '🚁 Propeller', unlockedAll: true }));
+        players.push(createEntity3D({ id: 'ally_cruelty', name: 'CRUELTY', charId: 'cruelty', x: 3.5, z: 15, isAlly: true, hat: '👑 Crown', unlockedAll: true }));
+        sfx.playHorrorScreech();
+        queueDialogue([
+            { speaker: 'FALSITY & CRUELTY', portrait: '😈', text: 'We heard the 6.5-meter monster roaring across the bay, Lovity! Light him up with Fart Gas!' }
+        ]);
+    }
+
+    if (freakyYamsEnabled) spawnFreakyYam3D(lovity);
+    buildHotbar();
+    updateHotbarSelection();
+    lastTime = performance.now();
+}
+
+function startBattleRoyale3D() {
+    sfx.init();
+    activeMode = 'br';
+    arenaHalfSize = 48;
+    storyState = null;
+    clearWorld3D();
+    scene.fog = new THREE.FogExp2(0x070d08, 0.025);
+
+    document.getElementById('startScreen').classList.add('hidden');
+    document.getElementById('endScreen').classList.add('hidden');
+    document.getElementById('hud').classList.remove('hidden');
+    document.getElementById('storyTopHud').classList.add('hidden');
+    document.getElementById('crosshair3d').classList.remove('hidden');
+
+    build3DArenaEnvironment(false);
+
+    stormRadius = 56;
+    stormRingMesh = new THREE.Mesh(
+        new THREE.RingGeometry(stormRadius - 0.5, stormRadius, 48),
+        new THREE.MeshBasicMaterial({ color: 0xa3ff33, side: THREE.DoubleSide })
+    );
+    stormRingMesh.rotation.x = -Math.PI / 2;
+    stormRingMesh.position.y = 0.08;
+    worldGroup.add(stormRingMesh);
+
+    const human = createEntity3D({
+        id: 'player_human',
+        name: CHARACTERS[selectedBrChar].name,
+        charId: selectedBrChar,
+        x: 0,
+        z: 0,
+        isPlayer: true,
+        hat: HATS[selectedHatIdx],
+        unlockedAll: false
+    });
+    players.push(human);
+
+    const botChars = ['lovity', 'verity', 'falsity', 'cruelty'];
+    for (let i = 1; i < 18; i++) {
+        const ang = (i / 17) * Math.PI * 2;
+        const dist = 14 + Math.random() * 26;
+        const cId = botChars[i % botChars.length];
+        players.push(createEntity3D({
+            id: `bot_${i}`,
+            name: `${CHARACTERS[cId].name}_${i}`,
+            charId: cId,
+            x: Math.cos(ang) * dist,
+            z: Math.sin(ang) * dist,
+            hat: HATS[i % HATS.length],
+            unlockedAll: false
+        }));
+    }
+
+    if (freakyYamsEnabled) spawnFreakyYam3D(human);
+    buildHotbar();
+    updateHotbarSelection();
+    lastTime = performance.now();
+}
+
+// ==========================================
+// 6. STORY DIALOGUE, INTERACTION & COMBAT
+// ==========================================
+function queueDialogue(lines) {
+    if (!storyState || !lines.length) return;
+    storyState.dialogueQueue = lines.slice();
+    storyState.dialogueActive = true;
+    showNextDialogueLine();
+}
+
+function showNextDialogueLine() {
+    if (!storyState || !storyState.dialogueQueue.length) {
+        if (storyState) storyState.dialogueActive = false;
+        document.getElementById('dialogueBox').classList.add('hidden');
+        return;
+    }
+    const line = storyState.dialogueQueue.shift();
+    document.getElementById('dlgPortrait').textContent = line.portrait;
+    document.getElementById('dlgSpeaker').textContent = line.speaker;
+    document.getElementById('dlgText').textContent = line.text;
+    document.getElementById('dialogueBox').classList.remove('hidden');
+}
+
+function advanceDialogue() {
+    if (!storyState || !storyState.dialogueActive) return;
+    sfx.playPickup();
+    showNextDialogueLine();
+}
+
+function raiseVerityAnger(amount, reasonText) {
+    if (!storyState || storyState.form === 'leecher') return;
+    storyState.anger = Math.min(100, storyState.anger + amount);
+    sfx.playBoxKnock(storyState.anger);
+    screenShake = Math.max(screenShake, 0.45);
+    spawn3DAlert(storyState.verity.x, 3.0, storyState.verity.z, reasonText, '#ffd60a');
+
+    if (storyState.anger >= 50 && storyState.form === 'box') {
+        storyState.form = 'angry_box';
+        document.getElementById('storyObjText').textContent = 'WARNING: The crate is splintering! One more touch unleashes 6.5m Leecher!';
+    }
+
+    if (storyState.anger >= 100) {
+        storyState.form = 'leecher';
+        storyState.verity.radius = 2.1;
+        storyState.verity.mesh.userData.boxGroup.visible = false;
+        storyState.verity.mesh.userData.leecherGroup.visible = true;
+        leecherLight.intensity = 3.5;
+        sfx.playHorrorScreech();
+        screenShake = 1.1;
+        spawn3DGasBurst(storyState.verity.x, 2.5, storyState.verity.z, 0xef233c, 16);
+        document.getElementById('storyObjText').textContent = '6.5m LEECHER UNLEASHED! Rescue civilians North or blast him!';
+        queueDialogue([
+            { speaker: '6.5M VERITY LEECHER', portrait: '🦷', text: 'YOU KEPT POKING THE BOX!! NOW 6.5-METER LEECHER WILL EAT EVERYONE—INCLUDING YOU, LOVITY!!' }
+        ]);
+    }
+}
+
+function handleInteractKey() {
+    const human = players[0];
+    if (!human || !human.alive) return;
+
+    if (activeMode === 'story' && storyState) {
+        if (storyState.dialogueActive) {
+            advanceDialogue();
+            return;
+        }
+        const v = storyState.verity;
+        if (storyState.form !== 'leecher' && Math.hypot(human.x - v.x, human.z - v.z) < 5.0) {
+            raiseVerityAnger(35, '📦 *KNOCK KNOCK!* (+35% ANGER)');
+            return;
+        }
+        let rallied = 0;
+        for (const civ of storyState.civilians) {
+            if (civ.state === 'wandering' && Math.hypot(human.x - civ.x, human.z - civ.z) < 6.0) {
+                civ.state = 'following';
+                rallied++;
+            }
+        }
+        if (rallied > 0) {
+            sfx.playPickup();
+            spawn3DAlert(human.x, 2.2, human.z, `💖 Rallied ${rallied} civilian(s)! Lead them North!`, '#ff7eb3');
+        }
+    }
+}
+
+function mashEscapeJaws() {
+    if (!storyState || !storyState.grabbedPlayer) return;
+    storyState.escapeProgress += 22;
+    sfx.playFart('poot', 0.25);
+    screenShake = 0.5;
+    document.getElementById('struggleFill').style.width = `${Math.min(100, storyState.escapeProgress)}%`;
+
+    if (storyState.escapeProgress >= 100) {
+        storyState.grabbedPlayer = false;
+        storyState.escapeProgress = 0;
+        document.getElementById('struggleOverlay').classList.add('hidden');
+        const human = players[0];
+        if (human) {
+            const ang = Math.atan2(human.z - storyState.verity.z, human.x - storyState.verity.x);
+            human.vx = Math.cos(ang) * 22;
+            human.vz = Math.sin(ang) * 22;
+            spawn3DGasBurst(human.x, 1.2, human.z, 0xff4d94, 14);
+            spawn3DAlert(human.x, 2.3, human.z, '💥 LOVITY BROKE FREE!', '#a3ff33');
+        }
+    }
+}
+
+function fireBlaster3D(shooter) {
+    if (!shooter || !shooter.alive || shooter.cooldown > 0 || shooter.stunTimer > 0) return;
+    if (activeMode === 'story' && storyState && (storyState.dialogueActive || storyState.grabbedPlayer)) return;
+
+    const weapon = WEAPON_LIST[shooter.weaponIdx] || WEAPON_LIST[0];
+    if (shooter.gas < weapon.gasCost) {
+        shooter.weaponIdx = 0;
+        if (shooter.isPlayer) updateHotbarSelection();
+        return;
+    }
+
+    shooter.gas = Math.max(0, shooter.gas - weapon.gasCost);
+    shooter.cooldown = weapon.cooldown * shooter.charSpec.fireRateMult;
+    if (shooter.isPlayer) sfx.playFart(weapon.sound, 0.24);
+
+    for (let i = 0; i < weapon.pellets; i++) {
+        const ang = shooter.angle + (Math.random() - 0.5) * weapon.spread;
+        const pMesh = new THREE.Mesh(
+            new THREE.SphereGeometry(weapon.radius, 10, 10),
+            new THREE.MeshBasicMaterial({ color: weapon.hex })
+        );
+        const sx = shooter.x + Math.sin(ang) * 1.1;
+        const sz = shooter.z + Math.cos(ang) * 1.1;
+        pMesh.position.set(sx, 0.9, sz);
+        worldGroup.add(pMesh);
+
+        projectiles.push({
+            ownerId: shooter.id,
+            x: sx,
+            z: sz,
+            vx: Math.sin(ang) * weapon.speed,
+            vz: Math.cos(ang) * weapon.speed,
+            damage: Math.round(weapon.damage * shooter.charSpec.damageMult),
+            radius: weapon.radius,
+            hex: weapon.hex,
+            life: weapon.range / weapon.speed,
+            pierce: weapon.pierce,
+            hitIds: new Set(),
+            explosive: weapon.explosive,
+            weaponName: weapon.name,
+            mesh: pMesh
+        });
+    }
+
+    shooter.vx -= Math.sin(shooter.angle) * weapon.recoil;
+    shooter.vz -= Math.cos(shooter.angle) * weapon.recoil;
+}
+
+function triggerFartDash3D(entity) {
+    if (!entity || !entity.alive || entity.gas < 25 || entity.dashTimer > 0) return;
+    entity.gas -= 25;
+    entity.dashTimer = 0.24;
+    entity.vx = Math.sin(entity.angle) * 28;
+    entity.vz = Math.cos(entity.angle) * 28;
+    if (entity.isPlayer) sfx.playFart('dash', 0.28);
+    spawn3DGasBurst(entity.x, 0.8, entity.z, 0xa3ff33, 10);
+}
+
+function triggerUltimate3D(entity) {
+    if (!entity || !entity.alive || entity.ult < 100) return;
+    entity.ult = 0;
+    screenShake = 0.7;
+
+    if (entity.charId === 'lovity') {
+        sfx.playFanfare();
+        entity.hp = Math.min(entity.maxHp, entity.hp + 35);
+        entity.gas = entity.maxGas;
+        spawn3DGasBurst(entity.x, 1.2, entity.z, 0xff4d94, 22);
+        spawn3DAlert(entity.x, 2.4, entity.z, '💖 HEARTBREAKER SHOCKWAVE!', '#ff7eb3');
+
+        for (const other of players) {
+            if (other.id === entity.id || !other.alive || other.isAlly) continue;
+            const d = Math.hypot(other.x - entity.x, other.z - entity.z);
+            if (d < 12) {
+                const ang = Math.atan2(other.x - entity.x, other.z - entity.z);
+                other.vx += Math.sin(ang) * 24;
+                other.vz += Math.cos(ang) * 24;
+                other.stunTimer = 1.4;
+                damagePlayer3D(other, 45, entity, 'Heartbreaker Shockwave');
+            }
+        }
+        if (activeMode === 'story' && storyState) {
+            const v = storyState.verity;
+            if (Math.hypot(v.x - entity.x, v.z - entity.z) < 14) {
+                v.hp -= 130;
+                spawn3DAlert(v.x, 4.5, v.z, '-130 HEART SHOCK!', '#ff7eb3');
+            }
+        }
+    } else {
+        sfx.playHorrorScreech();
+        spawn3DGasBurst(entity.x, 1.2, entity.z, entity.charSpec.hex, 20);
+        for (let k = 0; k < 12; k++) {
+            const ang = (k / 12) * Math.PI * 2;
+            const pMesh = new THREE.Mesh(
+                new THREE.SphereGeometry(0.45, 10, 10),
+                new THREE.MeshBasicMaterial({ color: entity.charSpec.hex })
+            );
+            pMesh.position.set(entity.x, 0.9, entity.z);
+            worldGroup.add(pMesh);
+            projectiles.push({
+                ownerId: entity.id,
+                x: entity.x,
+                z: entity.z,
+                vx: Math.sin(ang) * 28,
+                vz: Math.cos(ang) * 28,
+                damage: 36,
+                radius: 0.45,
+                hex: entity.charSpec.hex,
+                life: 0.75,
+                pierce: false,
+                hitIds: new Set(),
+                explosive: true,
+                weaponName: entity.charSpec.ultName,
+                mesh: pMesh
+            });
+        }
+    }
+}
+
+function spawn3DGasBurst(x, y, z, hex, count = 8) {
+    for (let i = 0; i < count; i++) {
+        const mesh = new THREE.Mesh(
+            new THREE.SphereGeometry(0.28 + Math.random() * 0.3, 8, 8),
+            new THREE.MeshBasicMaterial({ color: hex, transparent: true, opacity: 0.85 })
+        );
+        mesh.position.set(x, y, z);
+        worldGroup.add(mesh);
+        particles3d.push({
+            mesh,
+            vx: (Math.random() - 0.5) * 7,
+            vy: 1.5 + Math.random() * 4,
+            vz: (Math.random() - 0.5) * 7,
+            life: 0.55,
+            maxLife: 0.55
+        });
+    }
+}
+
+function spawn3DAlert(x, y, z, text, color = '#ffffff') {
+    const el = document.createElement('div');
+    el.className = 'world-tag';
+    el.style.color = color;
+    el.textContent = text;
+    labelsContainer.appendChild(el);
+    particles3d.push({
+        isLabel: true,
+        el,
+        pos: new THREE.Vector3(x, y, z),
+        vy: 1.4,
+        life: 1.35,
+        maxLife: 1.35
+    });
+}
+
+// ==========================================
+// 7. 3D UPDATE LOOP
+// ==========================================
+function update3D(dt) {
+    if (activeMode !== 'story' && activeMode !== 'br') return;
+
+    screenShake = Math.max(0, screenShake - dt * 1.6);
+    const human = players[0];
+
+    // Raycast mouse onto 3D ground plane for precise aiming
+    raycaster.setFromCamera(mouseNDC, camera3d);
+    if (raycaster.ray.intersectPlane(groundPlane, aimPoint3D) && human && human.alive) {
+        human.angle = Math.atan2(aimPoint3D.x - human.x, aimPoint3D.z - human.z);
+    }
+
+    if (human && human.alive) {
+        let mx = 0;
+        let mz = 0;
+        if (keys['KeyW'] || keys['ArrowUp']) mz -= 1;
+        if (keys['KeyS'] || keys['ArrowDown']) mz += 1;
+        if (keys['KeyA'] || keys['ArrowLeft']) mx -= 1;
+        if (keys['KeyD'] || keys['ArrowRight']) mx += 1;
+
+        if (!storyState || (!storyState.dialogueActive && !storyState.grabbedPlayer)) {
+            const len = Math.hypot(mx, mz);
+            if (len > 0) {
+                const spd = 11.2 * human.charSpec.speedMult;
+                human.vx += ((mx / len) * spd - human.vx) * Math.min(1, dt * 12);
+                human.vz += ((mz / len) * spd - human.vz) * Math.min(1, dt * 12);
+            } else {
+                human.vx *= Math.pow(0.04, dt);
+                human.vz *= Math.pow(0.04, dt);
+            }
+            if (mouseDown) fireBlaster3D(human);
+        }
+
+        // Update Lovity's flickering pink lantern light
+        playerLantern.position.set(human.x, 2.8, human.z);
+        playerLantern.intensity = 2.1 + Math.sin(performance.now() * 0.018) * 0.25;
+    }
+
+    if (activeMode === 'br') {
+        stormRadius = Math.max(7, stormRadius - dt * 0.55);
+        if (stormRingMesh) {
+            const s = stormRadius / 56;
+            stormRingMesh.scale.set(s, s, 1);
+        }
+    } else if (activeMode === 'story') {
+        updateStory3D(dt);
+    }
+
+    updatePlayers3D(dt);
+    updateFreakyYam3D(dt);
+    updateProjectiles3D(dt);
+    updateParticles3D(dt);
+    updateHUD3D();
+}
+
+function updateStory3D(dt) {
+    if (!storyState || storyState.dialogueActive) return;
+    const human = players[0];
+    const v = storyState.verity;
+    v.pulse += dt;
+
+    // Shaking cursed box animation
+    if (storyState.form !== 'leecher') {
+        const shake = storyState.form === 'angry_box' ? Math.sin(v.pulse * 48) * 0.14 : 0;
+        v.mesh.position.set(v.x + shake, 0, v.z);
+    }
+
+    for (const civ of storyState.civilians) {
+        if (civ.state === 'eaten' || civ.state === 'saved') continue;
+
+        if (storyState.form !== 'leecher') {
+            const ang = Math.atan2(v.x - civ.x, v.z - civ.z);
+            const dist = Math.hypot(v.x - civ.x, v.z - civ.z);
+            if (dist > 3.6) {
+                civ.x += Math.sin(ang) * 3.0 * dt;
+                civ.z += Math.cos(ang) * 3.0 * dt;
+            } else {
+                civ.pokeTimer -= dt;
+                if (civ.pokeTimer <= 0) {
+                    civ.pokeTimer = 3.2;
+                    raiseVerityAnger(16, '👀 Bystander poked box! (+16%)');
+                }
+            }
+        } else if (civ.state === 'following' && human && human.alive) {
+            const ang = Math.atan2(human.x - civ.x, human.z - civ.z);
+            const dist = Math.hypot(human.x - civ.x, human.z - civ.z);
+            if (dist > 2.4) {
+                civ.x += Math.sin(ang) * 9.5 * dt;
+                civ.z += Math.cos(ang) * 9.5 * dt;
+            }
+            if (Math.hypot(civ.x - storyState.safeBunker.x, civ.z - storyState.safeBunker.z) < storyState.safeBunker.radius) {
+                civ.state = 'saved';
+                civ.mesh.visible = false;
+                storyState.savedCount++;
+                sfx.playFanfare();
+                spawn3DAlert(civ.x, 2.2, civ.z, '✅ CIVILIAN SAVED!', '#a3ff33');
+            }
+        } else {
+            const fleeAng = Math.atan2(civ.x - v.x, civ.z - v.z);
+            civ.x = Math.max(-arenaHalfSize + 3, Math.min(arenaHalfSize - 3, civ.x + Math.sin(fleeAng) * 5.8 * dt));
+            civ.z = Math.max(-arenaHalfSize + 3, Math.min(arenaHalfSize - 3, civ.z + Math.cos(fleeAng) * 5.8 * dt));
+        }
+        civ.mesh.position.set(civ.x, 0.75, civ.z);
+    }
+
+    if (storyState.form === 'leecher') {
+        v.stepTimer -= dt;
+        if (v.stepTimer <= 0) {
+            v.stepTimer = 0.68;
+            sfx.playGiantStomp();
+            screenShake = Math.max(screenShake, 0.25);
+        }
+
+        // Horror Heartbeat when 6.5m Leecher is close to Lovity
+        if (human && human.alive) {
+            const distToLovity = Math.hypot(v.x - human.x, v.z - human.z);
+            if (distToLovity < 16) {
+                heartbeatTimer -= dt;
+                if (heartbeatTimer <= 0) {
+                    heartbeatTimer = Math.max(0.35, distToLovity / 18);
+                    sfx.playHeartbeat();
+                }
+            }
+        }
+
+        if (storyState.grabbedPlayer && human) {
+            human.x = v.x;
+            human.z = v.z + 1.2;
+            human.mesh.position.set(human.x, 2.4, human.z);
+            human.hp -= 16 * dt;
+            storyState.escapeProgress = Math.max(0, storyState.escapeProgress - 18 * dt);
+            document.getElementById('struggleFill').style.width = `${storyState.escapeProgress}%`;
+            if (human.hp <= 0) {
+                human.alive = false;
+                document.getElementById('struggleOverlay').classList.add('hidden');
+                sfx.playHorrorScreech();
+                endGame3D(false, 'The 6.5m 3D Verity Leecher swallowed Lovity whole! Mash [SPACE] faster!');
+                return;
+            }
+        } else {
+            let target = null;
+            let bestDist = Infinity;
+            for (const civ of storyState.civilians) {
+                if (civ.state === 'eaten' || civ.state === 'saved') continue;
+                const d = Math.hypot(civ.x - v.x, civ.z - v.z);
+                if (d < bestDist) {
+                    bestDist = d;
+                    target = { kind: 'civ', ref: civ };
+                }
+            }
+            if (human && human.alive) {
+                const d = Math.hypot(human.x - v.x, human.z - v.z);
+                if (d < bestDist * 1.15) {
+                    bestDist = d;
+                    target = { kind: 'player', ref: human };
+                }
+            }
+
+            if (target) {
+                const ang = Math.atan2(target.ref.x - v.x, target.ref.z - v.z);
+                const spd = storyState.chapter === 3 ? 8.2 : 7.4;
+                v.x += Math.sin(ang) * spd * dt;
+                v.z += Math.cos(ang) * spd * dt;
+                v.mesh.position.set(v.x, Math.abs(Math.sin(v.pulse * 8)) * 0.25, v.z);
+                v.mesh.rotation.y = ang;
+                leecherLight.position.set(v.x, 4.5, v.z);
+
+                if (bestDist < v.radius + 0.6) {
+                    if (target.kind === 'civ') {
+                        target.ref.state = 'eaten';
+                        target.ref.mesh.visible = false;
+                        storyState.eatenCount++;
+                        v.hp = Math.min(v.maxHp, v.hp + 60);
+                        sfx.playHorrorScreech();
+                        spawn3DAlert(v.x, 5.2, v.z, '🦷 *GULP!* CIVILIAN EATEN!', '#ef233c');
+                    } else if (target.kind === 'player' && human.dashTimer <= 0) {
+                        storyState.grabbedPlayer = true;
+                        storyState.escapeProgress = 28;
+                        sfx.playHorrorScreech();
+                        document.getElementById('struggleOverlay').classList.remove('hidden');
+                        document.getElementById('struggleFill').style.width = '28%';
+                    }
+                }
+            }
+        }
+
+        const remainingCivs = storyState.civilians.filter((c) => c.state !== 'eaten' && c.state !== 'saved').length;
+        if (v.hp <= 0 || (storyState.chapter <= 2 && remainingCivs === 0 && storyState.savedCount > 0)) {
+            sfx.playFanfare();
+            const msg = v.hp <= 0
+                ? 'Lovity overloaded the 6.5-meter 3D Verity Leecher with Fart Gas!'
+                : `Lovity escorted ${storyState.savedCount} civilian(s) into the North Safe Bunker!`;
+            endGame3D(true, msg);
+        } else if (storyState.chapter <= 2 && remainingCivs === 0 && storyState.savedCount === 0) {
+            endGame3D(false, 'The 6.5m 3D Leecher devoured every civilian on Pier 9!');
+        }
+    }
+}
+
+function updatePlayers3D(dt) {
+    for (const p of players) {
+        if (!p.alive) continue;
+        p.cooldown = Math.max(0, p.cooldown - dt);
+        p.dashTimer = Math.max(0, p.dashTimer - dt);
+        p.stunTimer = Math.max(0, p.stunTimer - dt);
+        p.gas = Math.min(p.maxGas, p.gas + 13 * dt);
+        p.ult = Math.min(100, p.ult + 4.5 * dt);
+
+        if (!p.isPlayer && p.stunTimer <= 0) {
+            p.aiTimer -= dt;
+            if (p.aiTimer <= 0) {
+                p.aiTimer = 0.45 + Math.random() * 0.65;
+                if (activeMode === 'story' && storyState && storyState.form === 'leecher') {
+                    const v = storyState.verity;
+                    p.angle = Math.atan2(v.x - p.x, v.z - p.z);
+                    p.aiMoveAngle = p.angle + (Math.random() - 0.5) * 0.8;
+                    fireBlaster3D(p);
+                } else {
+                    let nearest = null;
+                    let bestD = Infinity;
+                    for (const other of players) {
+                        if (other.id === p.id || !other.alive) continue;
+                        const d = Math.hypot(other.x - p.x, other.z - p.z);
+                        if (d < bestD) {
+                            bestD = d;
+                            nearest = other;
+                        }
+                    }
+                    if (nearest && bestD < 26) {
+                        p.angle = Math.atan2(nearest.x - p.x, nearest.z - p.z);
+                        p.aiMoveAngle = p.angle + (Math.random() - 0.5) * 1.2;
+                        fireBlaster3D(p);
+                    } else {
+                        p.aiMoveAngle += (Math.random() - 0.5) * 1.4;
+                        p.angle = p.aiMoveAngle;
+                    }
+                }
+            }
+            const spd = 9.2 * p.charSpec.speedMult;
+            p.vx += (Math.sin(p.aiMoveAngle) * spd - p.vx) * Math.min(1, dt * 8);
+            p.vz += (Math.cos(p.aiMoveAngle) * spd - p.vz) * Math.min(1, dt * 8);
+        }
+
+        if (!(activeMode === 'story' && storyState && storyState.grabbedPlayer && p.isPlayer)) {
+            p.x = Math.max(-arenaHalfSize + 1.5, Math.min(arenaHalfSize - 1.5, p.x + p.vx * dt));
+            p.z = Math.max(-arenaHalfSize + 1.5, Math.min(arenaHalfSize - 1.5, p.z + p.vz * dt));
+            p.mesh.position.set(p.x, 0, p.z);
+        }
+        p.mesh.rotation.y = p.angle;
+
+        // Obstacle collision
+        for (const obs of obstacles) {
+            const dx = p.x - obs.x;
+            const dz = p.z - obs.z;
+            const dist = Math.hypot(dx, dz);
+            const minD = p.radius + obs.radius;
+            if (dist > 0 && dist < minD) {
+                p.x += (dx / dist) * (minD - dist);
+                p.z += (dz / dist) * (minD - dist);
+            }
+        }
+
+        // Loot pickup
+        for (let i = lootItems.length - 1; i >= 0; i--) {
+            const item = lootItems[i];
+            item.mesh.rotation.y += dt * 2.5;
+            if (Math.hypot(p.x - item.x, p.z - item.z) < p.radius + 1.0) {
+                if (item.kind === 'food') {
+                    p.hp = Math.min(p.maxHp, p.hp + item.food.hp);
+                    p.gas = Math.min(p.maxGas, p.gas + item.food.gas);
+                    p.ult = Math.min(100, p.ult + item.food.ult);
+                    if (p.isPlayer) {
+                        sfx.playPickup();
+                        spawn3DAlert(p.x, 2.2, p.z, `+${item.food.hp} HP / +${item.food.gas} GAS`, '#ccff33');
+                    }
+                } else {
+                    p.unlockedWeapons[item.weaponIdx] = true;
+                    p.weaponIdx = item.weaponIdx;
+                    if (p.isPlayer) {
+                        sfx.playPickup();
+                        updateHotbarSelection();
+                        spawn3DAlert(p.x, 2.2, p.z, `LOOTED ${WEAPON_LIST[item.weaponIdx].name}!`, '#ffd60a');
+                    }
+                }
+                worldGroup.remove(item.mesh);
+                lootItems.splice(i, 1);
+            }
+        }
+
+        if (activeMode === 'br' && Math.hypot(p.x, p.z) > stormRadius) {
+            damagePlayer3D(p, 11 * dt, null, 'Toxic Stink Fog');
+        }
+    }
+
+    // Smooth Isometric-Style 3D Horror Camera Follow
+    const human = players[0];
+    if (human) {
+        const sx = (Math.random() - 0.5) * screenShake;
+        const sz = (Math.random() - 0.5) * screenShake;
+        const targetCamX = human.x + sx;
+        const targetCamY = 17.5;
+        const targetCamZ = human.z + 16.5 + sz;
+        camera3d.position.x += (targetCamX - camera3d.position.x) * Math.min(1, dt * 8);
+        camera3d.position.y += (targetCamY - camera3d.position.y) * Math.min(1, dt * 8);
+        camera3d.position.z += (targetCamZ - camera3d.position.z) * Math.min(1, dt * 8);
+        camera3d.lookAt(human.x, 1.0, human.z);
+    }
+
+    if (activeMode === 'br') {
+        const alivePlayers = players.filter((p) => p.alive);
+        if (human && !human.alive) {
+            endGame3D(false, `Lovity placed #${alivePlayers.length + 1} in the 3D Nightmare Royale!`);
+        } else if (alivePlayers.length === 1 && alivePlayers[0].isPlayer) {
+            sfx.playFanfare();
+            endGame3D(true, `${human.name} is the #1 3D Stink Champion with ${human.kills} eliminations!`);
+        }
+    }
+}
+
+function updateFreakyYam3D(dt) {
+    if (!freakyYamsEnabled || !freakyYam) return;
+    const human = players[0];
+    if (!human || !human.alive) return;
+
+    freakyYam.pulseTime += dt;
+    freakyYam.quoteTimer -= dt;
+
+    const dx = human.x - freakyYam.x;
+    const dz = human.z - freakyYam.z;
+    const dist = Math.hypot(dx, dz);
+
+    if (dist > 5.0) {
+        freakyYam.attachment = Math.min(100, freakyYam.attachment + 14 * dt);
+        freakyYam.clinging = false;
+    } else if (dist < 1.8) {
+        freakyYam.clinging = true;
+    }
+
+    const pursuitSpeed = 12.5 + freakyYam.attachment * 0.06;
+    if (dist > 1.45) {
+        const ang = Math.atan2(dx, dz);
+        freakyYam.x += Math.sin(ang) * pursuitSpeed * dt;
+        freakyYam.z += Math.cos(ang) * pursuitSpeed * dt;
+    } else {
+        const orbitAng = freakyYam.pulseTime * 3.4;
+        freakyYam.x = human.x + Math.sin(orbitAng) * 1.45;
+        freakyYam.z = human.z + Math.cos(orbitAng) * 1.45;
+    }
+
+    freakyYam.mesh.position.set(freakyYam.x, Math.abs(Math.sin(freakyYam.pulseTime * 10)) * 0.18, freakyYam.z);
+    freakyYam.mesh.lookAt(human.x, 1.0, human.z);
+
+    if (freakyYam.clinging) {
+        human.vx *= (1 - 0.14 * dt * 10);
+        human.vz *= (1 - 0.14 * dt * 10);
+    }
+
+    if (freakyYam.quoteTimer <= 0) {
+        freakyYam.quoteTimer = 4.8 + Math.random() * 2.2;
+        const quote = FREAKY_YAM_QUOTES[Math.floor(Math.random() * FREAKY_YAM_QUOTES.length)];
+        sfx.playFreakyWhisper();
+        spawn3DAlert(freakyYam.x, 2.5, freakyYam.z, `🍠 "${quote}"`, '#e0aaff');
+
+        const pMesh = new THREE.Mesh(
+            new THREE.SphereGeometry(0.35, 10, 10),
+            new THREE.MeshBasicMaterial({ color: 0xc77dff })
+        );
+        pMesh.position.set(freakyYam.x, 0.9, freakyYam.z);
+        worldGroup.add(pMesh);
+        projectiles.push({
+            ownerId: human.id,
+            x: freakyYam.x,
+            z: freakyYam.z,
+            vx: Math.sin(human.angle) * 28,
+            vz: Math.cos(human.angle) * 28,
+            damage: 25,
+            radius: 0.35,
+            hex: 0xc77dff,
+            life: 0.9,
+            pierce: false,
+            hitIds: new Set(),
+            explosive: false,
+            weaponName: 'Freaky Yam Devotion',
+            mesh: pMesh
+        });
+    }
+}
+
+function updateProjectiles3D(dt) {
+    for (let i = projectiles.length - 1; i >= 0; i--) {
+        const proj = projectiles[i];
+        proj.x += proj.vx * dt;
+        proj.z += proj.vz * dt;
+        proj.life -= dt;
+        proj.mesh.position.set(proj.x, 0.9, proj.z);
+
+        let removeProj = proj.life <= 0;
+        const owner = players.find((pl) => pl.id === proj.ownerId) || null;
+
+        if (!removeProj && activeMode === 'story' && storyState) {
+            const v = storyState.verity;
+            if (Math.hypot(proj.x - v.x, proj.z - v.z) < proj.radius + v.radius) {
+                if (storyState.form !== 'leecher') {
+                    raiseVerityAnger(22, '💥 Shot Verity Box! (+22% ANGER)');
+                } else {
+                    v.hp -= proj.damage;
+                    if (owner) {
+                        owner.damageDealt += proj.damage;
+                        owner.ult = Math.min(100, owner.ult + 6);
+                    }
+                    spawn3DAlert(v.x, 5.2, v.z, `-${proj.damage}`, '#ffd60a');
+                }
+                spawn3DGasBurst(proj.x, 1.0, proj.z, proj.hex, 6);
+                removeProj = true;
+            }
+        }
+
+        if (!removeProj) {
+            for (let oIdx = obstacles.length - 1; oIdx >= 0; oIdx--) {
+                const obs = obstacles[oIdx];
+                if (Math.hypot(proj.x - obs.x, proj.z - obs.z) < proj.radius + obs.radius) {
+                    obs.hp -= proj.damage;
+                    spawn3DGasBurst(proj.x, 1.0, proj.z, proj.hex, 5);
+                    if (obs.hp <= 0) {
+                        if (obs.type === 'barrel') {
+                            sfx.playHorrorScreech();
+                            screenShake = 0.6;
+                            spawn3DGasBurst(obs.x, 1.2, obs.z, 0xef233c, 16);
+                            for (const target of players) {
+                                if (target.alive && Math.hypot(target.x - obs.x, target.z - obs.z) < 6.5) {
+                                    damagePlayer3D(target, 45, owner, 'Explosive Bean Barrel');
+                                }
+                            }
+                        }
+                        worldGroup.remove(obs.mesh);
+                        obstacles.splice(oIdx, 1);
+                    }
+                    if (!proj.pierce) removeProj = true;
+                    break;
+                }
+            }
+        }
+
+        if (!removeProj) {
+            for (const target of players) {
+                if (!target.alive || target.id === proj.ownerId || proj.hitIds.has(target.id)) continue;
+                if (activeMode === 'story' && (target.isPlayer || target.isAlly)) continue;
+
+                if (Math.hypot(proj.x - target.x, proj.z - target.z) < proj.radius + target.radius) {
+                    proj.hitIds.add(target.id);
+                    damagePlayer3D(target, proj.damage, owner, proj.weaponName);
+                    spawn3DGasBurst(proj.x, 1.0, proj.z, proj.hex, 6);
+                    if (!proj.pierce) {
+                        removeProj = true;
+                        break;
+                    }
+                }
+            }
+        }
+
+        if (removeProj) {
+            worldGroup.remove(proj.mesh);
+            projectiles.splice(i, 1);
+        }
+    }
+}
+
+function damagePlayer3D(target, amount, attacker, weaponName) {
+    if (!target || !target.alive) return;
+    target.hp -= amount;
+    if (attacker) {
+        attacker.damageDealt += Math.round(amount);
+        attacker.ult = Math.min(100, attacker.ult + amount * 0.35);
+    }
+    if (amount >= 5) {
+        spawn3DAlert(target.x, 2.2, target.z, `-${Math.round(amount)}`, '#ff758f');
+    }
+    if (target.hp <= 0) {
+        target.hp = 0;
+        target.alive = false;
+        target.mesh.visible = false;
+        spawn3DGasBurst(target.x, 1.0, target.z, 0xa3ff33, 14);
+        if (attacker) {
+            attacker.kills++;
+            addKillFeed(`💨 ${attacker.name} blasted ${target.name} (${weaponName})`);
+        } else {
+            addKillFeed(`☠️ ${target.name} succumbed to ${weaponName}`);
+        }
+    }
+}
+
+function updateParticles3D(dt) {
+    for (let i = particles3d.length - 1; i >= 0; i--) {
+        const pt = particles3d[i];
+        pt.life -= dt;
+        if (pt.isLabel) {
+            pt.pos.y += pt.vy * dt;
+            const projVec = pt.pos.clone().project(camera3d);
+            const sx = (projVec.x * 0.5 + 0.5) * window.innerWidth;
+            const sy = (-projVec.y * 0.5 + 0.5) * window.innerHeight;
+            pt.el.style.left = `${sx}px`;
+            pt.el.style.top = `${sy}px`;
+            pt.el.style.opacity = Math.max(0, pt.life / pt.maxLife);
+            if (pt.life <= 0) {
+                pt.el.remove();
+                particles3d.splice(i, 1);
+            }
+        } else {
+            pt.mesh.position.x += pt.vx * dt;
+            pt.mesh.position.y += pt.vy * dt;
+            pt.mesh.position.z += pt.vz * dt;
+            pt.mesh.material.opacity = Math.max(0, pt.life / pt.maxLife);
+            if (pt.life <= 0) {
+                worldGroup.remove(pt.mesh);
+                particles3d.splice(i, 1);
+            }
+        }
+    }
+}
+
+// ==========================================
+// 8. HUD, MINIMAP & MENU CONTROLS
+// ==========================================
+function updateHUD3D() {
+    const human = players[0];
+    if (!human) return;
+
+    document.getElementById('hpText').textContent = `${Math.ceil(human.hp)} / ${human.maxHp}`;
+    document.getElementById('hpBar').style.width = `${Math.max(0, (human.hp / human.maxHp) * 100)}%`;
+    document.getElementById('gasText').textContent = `${Math.round(human.gas)}%`;
+    document.getElementById('gasBar').style.width = `${Math.max(0, (human.gas / human.maxGas) * 100)}%`;
+    document.getElementById('ultLabel').textContent = `💖 ${human.charSpec.ultName} [Q]`;
+    document.getElementById('ultPctText').textContent = `${Math.floor(human.ult)}%`;
+    document.getElementById('ultBar').style.width = `${Math.min(100, human.ult)}%`;
+
+    if (activeMode === 'story' && storyState) {
+        document.getElementById('badgeOneVal').textContent = `Saved: ${storyState.savedCount}`;
+        document.getElementById('badgeTwoVal').textContent = `Eaten: ${storyState.eatenCount}`;
+
+        const angerPct = Math.round(storyState.anger);
+        document.getElementById('angerPctText').textContent = storyState.form === 'leecher' ? 'HEIGHT: 6.5m' : `ANGER: ${angerPct}%`;
+        document.getElementById('angerFill').style.width = `${angerPct}%`;
+
+        const angerPanel = document.getElementById('angerPanel');
+        const stateText = document.getElementById('angerStateText');
+        if (storyState.form === 'leecher') {
+            angerPanel.classList.add('leecher-mode');
+            stateText.textContent = `🦷 6.5m LEECHER HP: ${Math.max(0, Math.ceil(storyState.verity.hp))} / ${storyState.verity.maxHp}`;
+            stateText.style.color = '#ff758f';
+        } else {
+            angerPanel.classList.remove('leecher-mode');
+            stateText.textContent = storyState.form === 'angry_box' ? '⚠️ BOX SPLINTERING!' : '📦 VERITY STATE: IN BOX';
+            stateText.style.color = '#ffd60a';
+        }
+
+        document.getElementById('leftStatusPill').textContent = freakyYamsEnabled
+            ? '🍠 Freaky Yam Attached!'
+            : '🕯️ Pier 9 Fog Dense';
+    } else if (activeMode === 'br') {
+        const aliveCount = players.filter((p) => p.alive).length;
+        document.getElementById('badgeOneVal').textContent = `${aliveCount} / ${players.length}`;
+        document.getElementById('badgeTwoVal').textContent = `${human.kills}`;
+
+        const inStorm = Math.hypot(human.x, human.z) > stormRadius;
+        const pill = document.getElementById('leftStatusPill');
+        pill.textContent = inStorm ? '☠️ IN TOXIC STINK FOG!' : '💨 Fog Zone Safe';
+        pill.style.borderColor = inStorm ? '#ef233c' : '#6bd425';
+    }
+
+    renderMinimap3D();
+}
+
+function renderMinimap3D() {
+    const w = miniCanvas.width;
+    const h = miniCanvas.height;
+    const scale = w / (arenaHalfSize * 2);
+
+    miniCtx.clearRect(0, 0, w, h);
+    miniCtx.fillStyle = '#09060d';
+    miniCtx.fillRect(0, 0, w, h);
+
+    if (activeMode === 'br') {
+        miniCtx.beginPath();
+        miniCtx.arc(w / 2, h / 2, stormRadius * scale, 0, Math.PI * 2);
+        miniCtx.fillStyle = '#1b3b1a';
+        miniCtx.fill();
+    } else if (activeMode === 'story' && storyState) {
+        const v = storyState.verity;
+        miniCtx.beginPath();
+        miniCtx.arc((v.x + arenaHalfSize) * scale, (v.z + arenaHalfSize) * scale, 5.5, 0, Math.PI * 2);
+        miniCtx.fillStyle = storyState.form === 'leecher' ? '#ef233c' : '#ffd60a';
+        miniCtx.fill();
+    }
+
+    for (const p of players) {
+        if (!p.alive) continue;
+        miniCtx.beginPath();
+        miniCtx.arc((p.x + arenaHalfSize) * scale, (p.z + arenaHalfSize) * scale, p.isPlayer ? 4.5 : 3, 0, Math.PI * 2);
+        miniCtx.fillStyle = p.isPlayer ? '#ff7eb3' : p.charSpec.css;
+        miniCtx.fill();
+    }
+}
+
+function endGame3D(victory, subtitle) {
+    if (activeMode === 'gameover') return;
+    const prevMode = activeMode;
+    activeMode = 'gameover';
+
+    const human = players[0] || { kills: 0, damageDealt: 0 };
+    document.getElementById('hud').classList.add('hidden');
+    document.getElementById('crosshair3d').classList.add('hidden');
+    document.getElementById('struggleOverlay').classList.add('hidden');
+    document.getElementById('dialogueBox').classList.add('hidden');
+    document.getElementById('endScreen').classList.remove('hidden');
+
+    const titleEl = document.getElementById('endTitle');
+    titleEl.textContent = victory ? 'SURVIVED THE NIGHT!' : 'CONSUMED BY THE DARK!';
+    titleEl.style.color = victory ? '#a3ff33' : '#ef233c';
+    document.getElementById('endSubtitle').textContent = subtitle;
+
+    const primaryBtn = document.getElementById('endPrimaryBtn');
+    if (prevMode === 'story') {
+        document.getElementById('statOneLbl').textContent = 'Chapter';
+        document.getElementById('statOneVal').textContent = `CH ${selectedChapter}`;
+        document.getElementById('statTwoLbl').textContent = 'Saved';
+        document.getElementById('statTwoVal').textContent = storyState ? storyState.savedCount : 0;
+        document.getElementById('statThreeLbl').textContent = 'Damage';
+        document.getElementById('statThreeVal').textContent = human.damageDealt;
+
+        if (victory && selectedChapter < 3) {
+            primaryBtn.textContent = `PLAY CHAPTER ${selectedChapter + 1}`;
+            primaryBtn.onclick = () => startStoryChapter3D(selectedChapter + 1);
+        } else {
+            primaryBtn.textContent = 'REPLAY CHAPTER';
+            primaryBtn.onclick = () => startStoryChapter3D(selectedChapter);
+        }
+    } else {
+        const aliveCount = players.filter((p) => p.alive).length;
+        document.getElementById('statOneLbl').textContent = 'Placement';
+        document.getElementById('statOneVal').textContent = victory ? '#1' : `#${aliveCount + 1}`;
+        document.getElementById('statTwoLbl').textContent = 'Eliminations';
+        document.getElementById('statTwoVal').textContent = human.kills;
+        document.getElementById('statThreeLbl').textContent = 'Damage';
+        document.getElementById('statThreeVal').textContent = human.damageDealt;
+
+        primaryBtn.textContent = 'PLAY AGAIN';
+        primaryBtn.onclick = startBattleRoyale3D;
+    }
+}
+
+function toggleFreakyYams() {
+    sfx.init();
+    freakyYamsEnabled = !freakyYamsEnabled;
+    const menuBtn = document.getElementById('menuFreakyBtn');
+    const hudBtn = document.getElementById('hudFreakyBtn');
+
+    if (freakyYamsEnabled) {
+        menuBtn.textContent = '🍠 FREAKY YAMS: ON';
+        menuBtn.classList.add('active');
+        hudBtn.textContent = '🍠 ON';
+        hudBtn.style.borderColor = '#c77dff';
+        sfx.playFreakyWhisper();
+        if ((activeMode === 'story' || activeMode === 'br') && players[0]) {
+            spawnFreakyYam3D(players[0]);
+        }
+    } else {
+        menuBtn.textContent = '🍠 FREAKY YAMS: OFF';
+        menuBtn.classList.remove('active');
+        hudBtn.textContent = '🍠 OFF';
+        hudBtn.style.borderColor = '#ff4d94';
+        if (freakyYam && freakyYam.mesh) worldGroup.remove(freakyYam.mesh);
+        freakyYam = null;
+    }
+}
+
+function buildHotbar() {
+    const hotbar = document.getElementById('hotbar');
+    const human = players[0];
+    if (!hotbar || !human) return;
+    hotbar.innerHTML = '';
+    WEAPON_LIST.forEach((w, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'slot-btn' + (human.unlockedWeapons[idx] ? ' unlocked' : '') + (human.weaponIdx === idx ? ' active' : '');
+        btn.innerHTML = `<span class="slot-key">${idx + 1}</span><span class="slot-icon">${w.icon}</span><span class="slot-name">${w.name}</span>`;
+        btn.addEventListener('click', () => {
+            if (human.unlockedWeapons[idx]) {
+                human.weaponIdx = idx;
+                updateHotbarSelection();
+            }
+        });
+        hotbar.appendChild(btn);
+    });
+}
+
+function updateHotbarSelection() {
+    const human = players[0];
+    const btns = document.querySelectorAll('#hotbar .slot-btn');
+    if (!human || !btns.length) return;
+    btns.forEach((btn, idx) => {
+        btn.classList.toggle('unlocked', !!human.unlockedWeapons[idx]);
+        btn.classList.toggle('active', human.weaponIdx === idx);
+    });
+}
+
+function addKillFeed(msg) {
+    const feed = document.getElementById('killFeed');
+    if (!feed) return;
+    const entry = document.createElement('div');
+    entry.className = 'kill-entry';
+    entry.textContent = msg;
+    feed.prepend(entry);
+    while (feed.children.length > 5) feed.removeChild(feed.lastChild);
+    setTimeout(() => { if (entry.parentNode) entry.remove(); }, 4500);
+}
+
+// ==========================================
+// 9. EVENT LISTENERS & MAIN ANIMATION LOOP
+// ==========================================
+let mouseDown = false;
+
+window.addEventListener('resize', () => {
+    camera3d.aspect = window.innerWidth / window.innerHeight;
+    camera3d.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+window.addEventListener('mousemove', (e) => {
+    mouseNDC.x = (e.clientX / window.innerWidth) * 2 - 1;
+    mouseNDC.y = -(e.clientY / window.innerHeight) * 2 + 1;
+    const ch = document.getElementById('crosshair3d');
+    ch.style.left = `${e.clientX}px`;
+    ch.style.top = `${e.clientY}px`;
+});
+
+window.addEventListener('mousedown', (e) => {
+    if (activeMode !== 'story' && activeMode !== 'br') return;
+    if (e.button === 0) {
+        if (activeMode === 'story' && storyState && storyState.grabbedPlayer) {
+            mashEscapeJaws();
+            return;
+        }
+        mouseDown = true;
+        if (players[0]) fireBlaster3D(players[0]);
+    } else if (e.button === 2) {
+        if (players[0]) triggerFartDash3D(players[0]);
+    }
+});
+
+window.addEventListener('mouseup', (e) => { if (e.button === 0) mouseDown = false; });
+window.addEventListener('contextmenu', (e) => e.preventDefault());
+
+window.addEventListener('keydown', (e) => {
+    keys[e.code] = true;
+    const human = players[0];
+    if ((activeMode !== 'story' && activeMode !== 'br') || !human || !human.alive) return;
+
+    if (e.code === 'KeyE') handleInteractKey();
+    if (e.code === 'Space') {
+        e.preventDefault();
+        if (activeMode === 'story' && storyState && storyState.dialogueActive) advanceDialogue();
+        else if (activeMode === 'story' && storyState && storyState.grabbedPlayer) mashEscapeJaws();
+        else triggerFartDash3D(human);
+    }
+    if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') triggerFartDash3D(human);
+    if (e.code === 'KeyQ') triggerUltimate3D(human);
+    if (e.code.startsWith('Digit')) {
+        const slot = parseInt(e.code.replace('Digit', ''), 10) - 1;
+        if (slot >= 0 && slot < WEAPON_LIST.length && human.unlockedWeapons[slot]) {
+            human.weaponIdx = slot;
+            updateHotbarSelection();
+        }
+    }
+});
+
+window.addEventListener('keyup', (e) => { keys[e.code] = false; });
+
+document.querySelectorAll('.chap-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+        document.querySelectorAll('.chap-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        selectedChapter = parseInt(btn.dataset.chap, 10) || 1;
+    });
+});
+
+document.querySelectorAll('.br-char-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+        document.querySelectorAll('.br-char-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        selectedBrChar = btn.dataset.char || 'lovity';
+    });
+});
+
+document.getElementById('cycleHatBtn').addEventListener('click', () => {
+    selectedHatIdx = (selectedHatIdx + 1) % HATS.length;
+    document.getElementById('hatNameLabel').textContent = HATS[selectedHatIdx];
+});
+
+document.getElementById('menuFreakyBtn').addEventListener('click', toggleFreakyYams);
+document.getElementById('hudFreakyBtn').addEventListener('click', toggleFreakyYams);
+document.getElementById('dialogueBox').addEventListener('click', advanceDialogue);
+document.getElementById('struggleOverlay').addEventListener('click', mashEscapeJaws);
+
+document.getElementById('startStoryBtn').addEventListener('click', () => startStoryChapter3D(selectedChapter));
+document.getElementById('startBrBtn').addEventListener('click', startBattleRoyale3D);
+document.getElementById('menuReturnBtn').addEventListener('click', returnToMenu3D);
+document.getElementById('endMenuBtn').addEventListener('click', returnToMenu3D);
+
+document.getElementById('muteBtn').addEventListener('click', () => {
+    const muted = sfx.toggleMute();
+    document.getElementById('muteBtn').textContent = muted ? '🔇' : '🔊';
+});
+
+document.getElementById('touchFire').addEventListener('touchstart', (e) => { e.preventDefault(); mouseDown = true; if (players[0]) fireBlaster3D(players[0]); });
+document.getElementById('touchFire').addEventListener('touchend', () => { mouseDown = false; });
+document.getElementById('touchDash').addEventListener('touchstart', (e) => { e.preventDefault(); if (players[0]) triggerFartDash3D(players[0]); });
+document.getElementById('touchInteract').addEventListener('touchstart', (e) => { e.preventDefault(); handleInteractKey(); });
+document.getElementById('touchUlt').addEventListener('touchstart', (e) => { e.preventDefault(); if (players[0]) triggerUltimate3D(players[0]); });
+
+function returnToMenu3D() {
+    activeMode = 'menu';
+    document.getElementById('hud').classList.add('hidden');
+    document.getElementById('crosshair3d').classList.add('hidden');
+    document.getElementById('endScreen').classList.add('hidden');
+    document.getElementById('struggleOverlay').classList.add('hidden');
+    document.getElementById('dialogueBox').classList.add('hidden');
+    document.getElementById('startScreen').classList.remove('hidden');
+}
+
+function animate3D(timestamp) {
+    const dt = Math.min(0.05, (timestamp - lastTime) / 1000);
+    lastTime = timestamp;
+
+    if (activeMode === 'menu') {
+        const t = timestamp * 0.0003;
+        camera3d.position.set(Math.sin(t) * 24, 15, Math.cos(t) * 24);
+        camera3d.lookAt(0, 1, 0);
+    } else {
+        update3D(dt);
+    }
+
+    renderer.render(scene, camera3d);
+    requestAnimationFrame(animate3D);
+}
+
+window.onload = function () {
+    build3DArenaEnvironment(true);
+    const previewBox = createVerityBoxAndLeecherMesh();
+    worldGroup.add(previewBox);
+    lastTime = performance.now();
+    requestAnimationFrame(animate3D);
+};
+</script>
+</body>
+</html>
